@@ -529,11 +529,15 @@ simple_php_yenc_decode or yydecode installed.
 
 >*[php-yenc](https://github.com/niel/php-yenc/releases):*
 
->>`sudo dpkg-i https://github.com/niel/php-yenc/releases/download/v1.2.2/php5.6-yenc_1.2.2-2_amd64.deb`
+>>`wget https://github.com/niel/php-yenc/releases/download/v1.2.2/php5.6-yenc_1.2.2-2_amd64.deb`
+
+>>`sudo dpkg-i php5.6-yenc_1.2.2-2_amd64.deb`
 
 or
 
->>`sudo dpkg-i https://github.com/niel/php-yenc/releases/download/v1.2.2/php7.0-yenc_1.2.2_amd64.deb`
+>>`wget https://github.com/niel/php-yenc/releases/download/v1.2.2/php7.0-yenc_1.2.2_amd64.deb`
+
+>>`sudo dpkg-i php7.0-yenc_1.2.2_amd64.deb`
 
 ---
 
