@@ -340,7 +340,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 >Save and exit nano.
 
 >If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit www.conf to listen on it instead of sockets:
->>`sudo nano /etc/php5/fpm/pool.d/www.conf`
+>>`sudo nano /etc/php/version.number/fpm/pool.d/www.conf`
 Change `listen = /var/run/php5-fpm.sock` to `listen = 127.0.0.1:9000`
 Save and exit nano.
 
@@ -371,8 +371,8 @@ Save and exit nano.
 
 ### Step 9 *Configuring PHP:*
 
->Open php.ini for the CLI SAPI (for PHP7 /etc/php7.0/cli/php.ini):
->>`sudo nano /etc/php5/cli/php.ini`
+>Open php.ini for the CLI SAPI (for PHP7 /etc/php/7.0/cli/php.ini):
+>>`sudo nano /etc/php/5.6/cli/php.ini`
 
 >Change the following settings:
 >>`max_execution_time = 120`
@@ -393,9 +393,9 @@ Save and exit nano.
 
 >Close and save this file.
 
->Open the Web SAPI php.ini (for PHP7 /etc/php7.0/).
-If you have installed Apache2: `sudo nano /etc/php5/apache2/php.ini`
-If you have installed Nginx:   `sudo nano /etc/php5/fpm/php.ini`
+>Open the Web SAPI php.ini (for PHP7 /etc/php/7.0/).
+If you have installed Apache2: `sudo nano /etc/php/5.6/apache2/php.ini`
+If you have installed Nginx:   `sudo nano /etc/php/5.6/fpm/php.ini`
 >Change the settings using the same settings as the CLI SAPI.
 
 >Restart Apache2 or PHP-FPM (if you use nginx for example):
