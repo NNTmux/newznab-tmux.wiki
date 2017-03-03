@@ -1,13 +1,13 @@
 Ubuntu Web Guide.
 ============
->This guide was designed for Ubuntu 12.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function. This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise is required.
+>This guide was designed for Ubuntu 14.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function. This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise is required.
 
 ### Notes:
 >In this guide you will see commands within grey rectangles, example:
 `this is an example`
 When you see these, you must type them into a command line interface (terminal window).
 
-> PHP 5.6 and MySQL 5.6 are the minimum required versions. For 32 bit Operating Systems, PHP 5.6+ is required (to fix a bug in a required feature).
+> PHP 7.0 and MySQL 5.6 (MariaDB 10.0/10.1 are recommended) are the minimum required versions.
 
 ### Step 1 *Updating your operating system:*
 >Update all your sources:
@@ -32,9 +32,9 @@ They might already be installed on your operating system.
 >>`sudo apt-get install software-properties-common python-software-properties git`
 
 ### Step 3 *Adding a repository for the minimum supported PHP version:*
->NNtmux supports PHP version 5.6 or higher, if your distro does not have 5.6+, you must add a repository.
+>NNtmux supports PHP version 7.0 or higher, if your distro does not have 7.0+, you must add a repository.
 
->To add PHP 5.6 or 7 which are the current supported versions of PHP:
+>To add PHP 7 or 7.1 which are the current supported versions of PHP:
 >>`sudo add-apt-repository ppa:ondrej/php`
 
 >>`sudo apt-get update`
@@ -42,11 +42,11 @@ They might already be installed on your operating system.
 ### Step 4 *Installing PHP and the required extensions:*
 > Note that some extensions might be missing here,
 
-> For PHP 5.6:
->>`sudo apt-get install php5.6 php5.6-cli php5.6-dev php5.6-json php-pear php5.6-gd php5.6-mysql php5.6-pdo php5.6-curl php5.6-common php5.6-mcrypt php5.6-mbstring php5.6-xml`
+> For PHP 7.0:
+>>`sudo apt-get install php-pear php7.0 php7.0-cli php7.0-dev php7.0-common php7.0-curl php7.0-json php7.0-gd php7.0-mysql php7.0-mbstring php7.0-mcrypt php7.0-xml php7.0-imagick`
 
-> For PHP 7:
->>`sudo apt-get install php-pear php7.0 php7.0-cli php7.0-dev php7.0-common php7.0-curl php7.0-json php7.0-gd php7.0-mysql php7.0-mbstring php7.0-mcrypt php7.0-xml`
+> For PHP 7.1:
+>>`sudo apt-get install php-pear php7.1 php7.1-cli php7.1-dev php7.1-common php7.1-curl php7.1-json php7.1-gd php7.1-mysql php7.1-mbstring php7.1-mcrypt php7.1-xml php7.1-imagick`
 
 ### Step 5 **[Mandatory]** *Apparmor:*
 >Apparmor restricts certain programs, on NNTmux it stops us from using the
