@@ -597,13 +597,13 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >Turn on a group or two (alt.binaries.teevee is recommended).
 
 >Move to the indexing script location in your terminal:
->>`cd /var/www/NNTmux/misc/update/`
+>>`cd /var/www/NNTmux/misc/update/nix/multiprocessing`
 
 >Download binary headers from usenet:
->>`php update_binaries.php`
+>>`php binaries.php 0`
 
 >When that is complete, create releases and NZB files using those headers:
->>`php update_releases.php 1 true`
+>>`php releases.php`
 
 ---
 
@@ -644,7 +644,7 @@ or
 
 >Set `Update Binaries` to `Simple Threaded Update`.
 
->Set `Update Releases` to `Update Releases`.
+>Set `Update Releases` to `Update Releases Threaded`.
 
 >Set `Postprocess Additional` to `All`.
 
