@@ -529,15 +529,21 @@ simple_php_yenc_decode or yydecode installed.
 
 >*[php-yenc](https://github.com/niel/php-yenc/releases):*
 
->>`wget https://github.com/niel/php-yenc/releases/download/v1.2.2/php5.6-yenc_1.2.2-2_amd64.deb`
+>>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php5.6-yenc_1.3.0_amd64.deb`
 
->>`sudo dpkg-i php5.6-yenc_1.2.2-2_amd64.deb`
+>>`sudo dpkg-i php5.6-yenc_1.3.0_amd64.deb`
 
 or
 
->>`wget https://github.com/niel/php-yenc/releases/download/v1.2.2/php7.0-yenc_1.2.2_amd64.deb`
+>>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.0-yenc_1.3.0_amd64.deb`
 
->>`sudo dpkg-i php7.0-yenc_1.2.2_amd64.deb`
+>>`sudo dpkg-i php7.0-yenc_1.3.0_amd64.deb`
+
+or
+
+>>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.1-yenc_1.3.0_amd64.deb`
+
+>>`sudo dpkg-i php7.1-yenc_1.3.0_amd64.deb`
 
 ---
 
@@ -571,7 +577,20 @@ or
 
 ### Step 12 *Setting up NNTmux:*
 
->Open up an internet browser, head to `http://IpAddressOfYourServer/install` changing IpAddressOfYourServer for the IP of your server.
+>Copy .env.example in your install root folder to .env:
+>>`cp .env.example .env`
+
+>Edit .env file and fill it with your data (this file replaces the now deprecated config.php file.
+>>`nano .env`
+
+>Change to _install folder:
+>>`cd _install`
+
+>Run the install script:
+>>`php install_nntmux.php`
+
+>Open your web browser and point it to your site.
+
 >>If this only shows you the web servers default page, you probably need to use a domain name of some kind.
 >>Open your local hosts file (on the computer which you are trying to browse from) and add an entry for the target server.
 >>>`sudo nano /etc/hosts`
