@@ -136,7 +136,10 @@ Only install one of the following three to avoid issues.
 
 >>`sudo mysql -u root -p`
 
->nntmux is the databasename, you can change this if you want.  
+>nntmux is the databasename, you can change this if you want. 
+
+>>`CREATE DATABASE nntmux;`
+ 
 >Change YourMySQLServerHostName to the hostname of the server.  
 If your MySQL server is local, use localhost. If remote, try the domain name or IP address.
 It has been reported 127.0.0.1 does not work for the hostname.  
