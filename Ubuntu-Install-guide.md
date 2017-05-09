@@ -124,7 +124,15 @@ Only install one of the following three to avoid issues.
 
 >>`group_concat_max_len = 8192`
 
+>Add (or change them if they already exist ; they go under the [innodb] section) the following:
+
+>>`innodb_file_format = BARRACUDA`
+
+>>`innodb_large_prefix = 1`
+
 >Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.
+
+>You must convert your database to InnoDB.
 
 ---
 
