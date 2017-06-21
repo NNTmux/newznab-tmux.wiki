@@ -253,7 +253,7 @@ If you wish to install the newest stable version of Nginx, follow these steps.
 >**[Optional - End]**
 
 >Install php fpm, which sends the PHP files to Nginx:
->>`sudo apt-get install -y php5-fpm`
+>>`sudo apt-get install -y php7.1-fpm`
 
 >Create a nginx configuration file for your NNTmux website:
 >>`sudo nano /etc/nginx/sites-available/NNTmux`
@@ -309,7 +309,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
             # Uncomment the following line and comment the .sock line if you want to use TCP.
             #fastcgi_pass 127.0.0.1:9000;
-            fastcgi_pass unix:/var/run/php5-fpm.sock;
+            fastcgi_pass unix:/var/run/php7.1-fpm.sock;
 
             # The next two lines should go in your fastcgi_params
             fastcgi_index index.php;
@@ -321,7 +321,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
 >If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit www.conf to listen on it instead of sockets:
 >>`sudo nano /etc/php/version.number/fpm/pool.d/www.conf`
-Change `listen = /var/run/php5-fpm.sock` to `listen = 127.0.0.1:9000`
+Change `listen = /var/run/php7.1-fpm.sock` to `listen = 127.0.0.1:9000`
 Save and exit nano.
 
 >Create a log folder if it does not exist:
@@ -335,10 +335,10 @@ Save and exit nano.
 >Make NNTmux the default Nginx site:
 >>`sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux`
 
->Restart Nginx and php5-fpm:
+>Restart Nginx and php7.1-fpm:
 >>`sudo service nginx restart`
 
->>`sudo service php5-fpm restart` or `sudo /etc/init.d/php5-fpm restart`
+>>`sudo service php7.1-fpm restart` or `sudo /etc/init.d/php7.1-fpm restart`
 
 ---
 ### Step 8.1 *Add your user to the www-data group*
@@ -475,7 +475,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >Switch to the system's www location.
 >>`cd /var/www/`
 
->>This folder should have been created when apache2 was installed (by php5 dependencies). If, for whatever reason, it did not do:
+>>This folder should have been created when apache2 was installed (by php7.1 dependencies). If, for whatever reason, it did not do:
 >>>`mkdir -p /var/www`
 
 >>>`sudo chown www-data:www-data /var/www`
