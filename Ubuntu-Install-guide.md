@@ -1,13 +1,13 @@
 Ubuntu Web Guide.
 ============
->This guide was designed for Ubuntu 14.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function. This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise is required.
+>This guide was designed for Ubuntu 16.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function. This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise is required.
 
 ### Notes:
 >In this guide you will see commands within grey rectangles, example:
 `this is an example`
 When you see these, you must type them into a command line interface (terminal window).
 
-> PHP 7.0 and MySQL 5.6 (MariaDB 10.0/10.1 are recommended) are the minimum required versions.
+> PHP 7.1 and MariaDB 10.1/10.2 are the minimum supported versions.
 
 ### Step 1 *Updating your operating system:*
 >Update all your sources:
@@ -32,9 +32,9 @@ They might already be installed on your operating system.
 >>`sudo apt-get install software-properties-common python-software-properties git`
 
 ### Step 3 *Adding a repository for the minimum supported PHP version:*
->NNtmux supports PHP version 7.0 or higher, if your distro does not have 7.0+, you must add a repository.
+>NNtmux supports PHP version 7.1 or higher, if your distro does not have 7.1+, you must add a repository.
 
->To add PHP 7 or 7.1 which are the current supported versions of PHP:
+>To add PHP 7.1 which is the current supported versions of PHP:
 >>`sudo add-apt-repository ppa:ondrej/php`
 
 >>`sudo apt-get update`
@@ -42,10 +42,6 @@ They might already be installed on your operating system.
 ### Step 4 *Installing PHP and the required extensions:*
 > Note that some extensions might be missing here,
 
-> For PHP 7.0:
->>`sudo apt-get install php-pear php7.0 php7.0-cli php7.0-dev php7.0-common php7.0-curl php7.0-json php7.0-gd php7.0-mysql php7.0-mbstring php7.0-mcrypt php7.0-xml php7.0-imagick`
-
-> For PHP 7.1:
 >>`sudo apt-get install php-pear php7.1 php7.1-cli php7.1-dev php7.1-common php7.1-curl php7.1-json php7.1-gd php7.1-mysql php7.1-mbstring php7.1-mcrypt php7.1-xml php7.1-imagick`
 
 ### Step 5 **[Mandatory]** *Apparmor:*
@@ -87,33 +83,6 @@ Only install one of the following three to avoid issues.
 >>`sudo apt-get install mariadb-server mariadb-client libmysqlclient-dev`
 
 ---
-
->[MySQL](http://dev.mysql.com/doc/refman/5.6/en/features.html):
->>`sudo apt-get install mysql-server mysql-client libmysqlclient-dev`
-
----
-
->[Percona](http://www.percona.com/software/percona-server/feature-comparison):
-
->Add the repo key:
->>`sudo apt-key adv --keyserver keys.gnupg.net --recv-keys 1C4CBDCDCD2EFD2A`
-
->Create a text file to put in the repo source:
->>`sudo nano /etc/apt/sources.list.d/percona.list`
-
->Paste the deb and deb-src lines, replacing VERSION with the name of your ubuntu: (12.04: precise,
-12.10: quantal, 13.04: raring, 13.10: saucy, 14.04: trusty, 14.10: utopic, [full list](https://wiki.ubuntu.com/Releases)).
-
->>`deb http://repo.percona.com/apt VERSION main`
-
->>`deb-src http://repo.percona.com/apt VERSION main`
-
->Exit and save nano (press control+x, then type y and press Enter).
-
->Update your packages and install percona.
->>`sudo apt-get update`
-
->>`sudo apt-get install percona-server-server-5.5 percona-server-client-5.5 libmysqlclient-dev`
 
 ### Step 7 *Configuring MySQL:*
 >Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
@@ -382,8 +351,8 @@ Save and exit nano.
 
 ### Step 9 *Configuring PHP:*
 
->Open php.ini for the CLI SAPI (for PHP7 /etc/php/7.0/cli/php.ini):
->>`sudo nano /etc/php/5.6/cli/php.ini`
+>Open php.ini for the CLI SAPI (/etc/php/7.1/cli/php.ini):
+>>`sudo nano /etc/php/7.1/cli/php.ini`
 
 >Change the following settings:
 >>`max_execution_time = 120`
@@ -404,33 +373,33 @@ Save and exit nano.
 
 >Close and save this file.
 
->Open the Web SAPI php.ini (for PHP7 /etc/php/7.0/).
-If you have installed Apache2: `sudo nano /etc/php/5.6/apache2/php.ini`
-If you have installed Nginx:   `sudo nano /etc/php/5.6/fpm/php.ini`
+>Open the Web SAPI php.ini (for PHP7 /etc/php/7.1/).
+If you have installed Apache2: `sudo nano /etc/php/7.1/apache2/php.ini`
+If you have installed Nginx:   `sudo nano /etc/php/7.1/fpm/php.ini`
 >Change the settings using the same settings as the CLI SAPI.
 
 >Restart Apache2 or PHP-FPM (if you use nginx for example):
 >>`sudo service apache2 restart`
 
->>`sudo service php5-fpm restart`
+>>`sudo service php7.1-fpm restart`
 
 ### Step 10 *Installing extra software:*
 
 >*[Unrar](http://en.wikipedia.org/wiki/Unrar):*
 
->You can install Unrar from the repositories, but it's quite old (version 4):
+>You can install Unrar from the repositories, but it's quite old:
 >> `sudo apt-get install unrar`
 
 >You can also install it by downloading the newest version (recommended, as some RAR files require version 5+):
->Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.21 when this was written), right click it and copy the link.
+>Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.5 beta when this guide was updated), right click it and copy the link.
 >Replace the link below with the one you copied:
 >>`mkdir -p ~/new_unrar && cd ~/new_unrar`
 
->>`wget http://www.rarlab.com/rar/rarlinux-x64-5.2.1.tar.gz`
+>>`wget http://www.rarlab.com/rar/rarlinux-x64-5.5.b4.tar.gz`
 
 >>`tar -xzf rarlinux*.tar.gz`
 
->>`sudo mv /usr/bin/unrar /usr/bin/unrar4`
+>>`sudo mv /usr/bin/unrar /usr/bin/unrar_old`
 
 >>`sudo mv rar/unrar /usr/bin/unrar`
 
@@ -482,75 +451,15 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >*[yEnc](http://en.wikipedia.org/wiki/YEnc):*
 
->You have 4 choices:
+>You have 2 choices:
 
->simple_php_yenc_decode is a PHP extension written in C++ which offers the best performance of the 3 options.
-This is quite easy to install so it is worth it. Note: simple_php_yenc_decode is supported only on PHP5.6.
+>NNTmux has a PHP method which decodes yEnc but has very poor performance (it is PHP built-in decoder)
 
->yydecode is an application written in C, it decodes yEnc files, it offers moderate performance.
-The results vary in terms of performance, this requires disk I/O since the yEnc data has to be written
-to the disk. Mounting the folder to RAM (tmpfs) improves I/O but is still slower than simple_php_yenc_decode.
+>There is a new php-yenc extension, created by niel. You can get it [here](https://github.com/niel/php-yenc/releases) it supports PHP5.6, PHP7.0 and PHP7.1 (separate deb packages). This extension is highly recommended.
 
->Alternatively, NNTmux has a PHP method which decodes yEnc but has very poor performance, this is good if you can't get
-simple_php_yenc_decode or yydecode installed.
-
->There is a new php-yenc extension, created by niel. You can get it [here](https://github.com/niel/php-yenc/releases) it supports both PHP5.6 and PHP7.0 (separate deb packages). We highly recommend this extension.
-
->You can change between any of the four at any time in site-edit part of the site if you have issues or want to test performance. If nothing is enetered and you have installed the new php-yenc extension, extension will be used by default
-
->*[simple_php_yenc_decode](https://github.com/kevinlekiller/simple_php_yenc_decode):*
-
->>`cd ~/`
-
->>`git clone https://github.com/kevinlekiller/simple_php_yenc_decode`
-
->>`cd simple_php_yenc_decode/`
-
->>`sh ubuntu.sh`
-
->>`cd ~/`
-
->>`rm -rf simple_php_yenc_decode/`
-
->*[yydecode](http://yydecode.sourceforge.net/):*
-
->>`cd ~/`
-
->>`mkdir -p yydecode`
-
->>`cd yydecode/`
-
->>`wget http://colocrossing.dl.sourceforge.net/project/yydecode/yydecode/0.2.10/yydecode-0.2.10.tar.gz`
-
->>`tar -xzf yydecode-0.2.10.tar.gz`
-
->>`cd yydecode-0.2.10/`
-
->>`./configure`
-
->>`make`
-
->>`sudo make install`
-
->>`make clean`
-
->>`cd ~/`
-
->>`rm -rf yydecode/`
+>If you have installed the new php-yenc extension, extension will be used by default, if not, built in php extension will be used
 
 >*[php-yenc](https://github.com/niel/php-yenc/releases):*
-
->>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php5.6-yenc_1.3.0_amd64.deb`
-
->>`sudo dpkg-i php5.6-yenc_1.3.0_amd64.deb`
-
-or
-
->>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.0-yenc_1.3.0_amd64.deb`
-
->>`sudo dpkg-i php7.0-yenc_1.3.0_amd64.deb`
-
-or
 
 >>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.1-yenc_1.3.0_amd64.deb`
 
@@ -577,7 +486,7 @@ or
 
 >Set the permissions:
 
->During the setup (next step of this guide) you should set perms to 777 to make things easier, otherwise you might fail on step 2 of the web install:
+>During the setup (next step of this guide) you should set perms to 777 to make things easier, otherwise you might fail on install:
 >>`sudo chmod -R 755 /var/www/NNTmux/app/libraries`
 
 >>`sudo chmod -R 755 /var/www/NNTmux/libraries`
@@ -591,7 +500,7 @@ or
 >Copy .env.example in your install root folder to .env:
 >>`cp .env.example .env`
 
->Edit .env file and fill it with your data (this file replaces the now deprecated config.php file.
+>Edit .env file and fill it with your data.
 >>`nano .env`
 
 >Change to _install folder:
@@ -615,7 +524,7 @@ put in paths to optional software, like unrar/ffmpeg/etc..
 >To figure out the path to the optional software, type `which` followed by the name of the program.
 Example: `which unrar`
 
->Signing up to all the API services(Amazon/Trakt/Rotten tomatoes/etc) is recommended, the keys we offer are used by many
+>Signing up to all the API services(Amazon/Trakt/OMDB/etc) is recommended, the keys we offer are used by many
 NNTmux sites and are throttled so you will get almost no results from those.
 
 ### Step 13 *Indexing:*
@@ -692,7 +601,7 @@ or
 >>`cd /var/www/NNTmux/misc/update/nix/tmux/`
 
 >Start the tmux script.
->>`php start.php`
+>>`php tmux-ui.php start`
 
 >You can now detach from tmux using this keyboard combo(press control and a, let go press d): `control+a d`
 
