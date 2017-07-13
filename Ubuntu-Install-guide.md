@@ -463,7 +463,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.1-yenc_1.3.0_amd64.deb`
 
->>`sudo dpkg-i php7.1-yenc_1.3.0_amd64.deb`
+>>`sudo dpkg -i php7.1-yenc_1.3.0_amd64.deb`
 
 ---
 
