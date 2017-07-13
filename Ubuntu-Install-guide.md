@@ -1,6 +1,6 @@
 Ubuntu Web Guide.
 ============
->This guide was designed for Ubuntu 16.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function. This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise is required.
+>This guide was designed for Ubuntu 16.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function. This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise dkpg-iis required.
 
 ### Notes:
 >In this guide you will see commands within grey rectangles, example:
@@ -463,7 +463,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.1-yenc_1.3.0_amd64.deb`
 
->>`sudo dpkg -i php7.1-yenc_1.3.0_amd64.deb`
+>>`sudo dpkg  -i php7.1-yenc_1.3.0_amd64.deb`
 
 ---
 
