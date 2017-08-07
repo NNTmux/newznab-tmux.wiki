@@ -487,13 +487,13 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >Set the permissions:
 
 >During the setup (next step of this guide) you should set perms to 777 to make things easier, otherwise you might fail on install:
->>`sudo chmod -R 755 /var/www/NNTmux/app/libraries`
+>>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
 
 >>`sudo chmod -R 755 /var/www/NNTmux/libraries`
 
 >>`sudo chmod -R 777 /var/www/NNTmux/resources`
 
->>`sudo chmod -R 777 /var/www/NNTmux/www`
+>>`sudo chmod -R 777 /var/www/NNTmux/public`
 
 ### Step 12 *Setting up NNTmux:*
 
@@ -597,11 +597,13 @@ or
 
 >Click on `Save Tmux Settings` at the bottom of the page.
 
->In your terminal window (CLI), change current working directory to the tmux directory.
->>`cd /var/www/NNTmux/misc/update/nix/tmux/`
+>From your installation root
 
 >Start the tmux script.
->>`php tmux-ui.php start`
+>>`php tmux tmux-ui:start`
+
+> To stop tmux and optionaly kill the session(true to kill the tmux session, false to just stop tmux scripts)
+>>`php tmux tmux-ui:stop true`
 
 >You can now detach from tmux using this keyboard combo(press control and a, let go press d): `control+a d`
 
