@@ -14,4 +14,4 @@ Your indexer will now display maintenance page and send 503 (service unavailable
 
 `php tmux up`
 
-Your indexer will be back into normal opeartion mode.
+Your indexer will be back into normal operation mode.
