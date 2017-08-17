@@ -158,11 +158,11 @@ they require a different configuration.
     <VirtualHost *:80>
         ServerAdmin webmaster@localhost
         ServerName localhost
-        DocumentRoot "/var/www/NNTmux/www"
+        DocumentRoot "/var/www/NNTmux/public"
         LogLevel warn
         ServerSignature Off
         ErrorLog /var/log/apache2/error.log
-        <Directory "/var/www/NNTmux/www">
+        <Directory "/var/www/NNTmux/public">
             Options FollowSymLinks
             AllowOverride All
             Require all granted
@@ -201,11 +201,11 @@ they require a different configuration.
     <VirtualHost *:80>
         ServerAdmin webmaster@localhost
         ServerName localhost
-        DocumentRoot "/var/www/NNTmux/www"
+        DocumentRoot "/var/www/NNTmux/public"
         LogLevel warn
         ServerSignature Off
         ErrorLog /var/log/apache2/error.log
-        <Directory "/var/www/NNTmux/www">
+        <Directory "/var/www/NNTmux/public">
             Options FollowSymLinks
             AllowOverride All
             Order allow,deny
@@ -273,7 +273,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
         error_log /var/log/nginx/error.log;
 
         # This is the root web folder for NNTmux, you shouldn't have to change this.
-        root /var/www/NNTmux/www/;
+        root /var/www/NNTmux/public/;
         index index.html index.htm index.php;
 
         # Everything below this should not be changed unless noted.
@@ -489,11 +489,11 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >During the setup (next step of this guide) you should set perms to 777 to make things easier, otherwise you might fail on install:
 >>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
 
->>`sudo chmod -R 755 /var/www/NNTmux/libraries`
+>>`sudo chmod -R 777 /var/www/NNTmux/storage/'
 
->>`sudo chmod -R 777 /var/www/NNTmux/resources`
+>>`sudo chmod -R 777 /var/www/NNTmux/resources/`
 
->>`sudo chmod -R 777 /var/www/NNTmux/public`
+>>`sudo chmod -R 777 /var/www/NNTmux/public/`
 
 ### Step 12 *Setting up NNTmux:*
 
