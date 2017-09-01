@@ -451,9 +451,9 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >*[yEnc](http://en.wikipedia.org/wiki/YEnc):*
 
->You have 2 choices:
+>You have 3 choices:
 
->NNTmux has a PHP method which decodes yEnc but has very poor performance (it is PHP built-in decoder)
+>NNTmux has a PHP method which decodes yEnc but has very poor performance
 
 >There is a new php-yenc extension, created by niel. You can get it [here](https://github.com/niel/php-yenc/releases) it supports PHP5.6, PHP7.0 and PHP7.1 (separate deb packages). This extension is highly recommended.
 
@@ -464,6 +464,32 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.1-yenc_1.3.0_amd64.deb`
 
 >>`sudo dpkg  -i php7.1-yenc_1.3.0_amd64.deb`
+
+>*[yydecode](http://yydecode.sourceforge.net/):*
+
+>>`cd ~/`
+
+>>`mkdir -p yydecode`
+
+>>`cd yydecode/`
+
+>>`wget https://sourceforge.net/projects/yydecode/files/yydecode/0.2.10/yydecode-0.2.10.tar.gz`
+
+>>`tar -xzf yydecode-0.2.10.tar.gz`
+
+>>`cd yydecode-0.2.10/`
+
+>>`./configure`
+
+>>`make`
+
+>>`sudo make install`
+
+>>`make clean`
+
+>>`cd ~/`
+
+>>`rm -rf yydecode/`
 
 ---
 
