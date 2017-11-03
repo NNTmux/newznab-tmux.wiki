@@ -44,36 +44,8 @@ They might already be installed on your operating system.
 
 >>`sudo apt-get install php-pear php7.1 php7.1-cli php7.1-dev php7.1-common php7.1-curl php7.1-json php7.1-gd php7.1-mysql php7.1-mbstring php7.1-mcrypt php7.1-xml php7.1-imagick`
 
-### Step 5 **[Mandatory]** *Apparmor:*
->Apparmor restricts certain programs, on NNTmux it stops us from using the
-MySQL LOAD DATA commands.
-You can read more on Apparmor [here](http://en.wikipedia.org/wiki/AppArmor).
 
->*You have two options*:
-
----
-
->Option 1: Disabling Apparmor
->>`sudo apt-get purge apparmor`
-
->>`sudo update-rc.d apparmor disable`
-
-
----
-
->Option 2: Making Apparmor ignore MySQL
->>`sudo apt-get install apparmor-utils`
-
->>`sudo aa-complain /usr/sbin/mysqld`
-
->If this does not work, try [this tutorial](http://www.cyberciti.biz/faq/ubuntu-linux-howto-disable-apparmor-commands/).
-
----
-
->**You MUST reboot your server after doing this!**
->>`sudo reboot`
-
-### Step 6 *Installing a MySQL server and client:*
+### Step 5 *Installing a MySQL server and client:*
 >You have multiple choices when it comes to a MySQL server and client,
 you will need to do some research to figure out which is the best for you.
 We recommend MariaDB for most people.
@@ -84,7 +56,7 @@ Only install one of the following three to avoid issues.
 
 ---
 
-### Step 7 *Configuring MySQL:*
+### Step 6 *Configuring MySQL:*
 >Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
 >>`sudo nano /etc/mysql/my.cnf`
 
@@ -133,7 +105,7 @@ It has been reported 127.0.0.1 does not work for the hostname.
 >Exit MySQL:
 >>`quit;`
 
-### Step 8 *Installing and configuring a web server:*
+### Step 7 *Installing and configuring a web server:*
 >You have many options. We will however show you 2 options, Apache2 or Nginx.
 Only install Apache2 or Nginx, do not install both to avoid issues.
 
@@ -341,7 +313,7 @@ Save and exit nano.
 >>`sudo service php7.1-fpm restart` or `sudo /etc/init.d/php7.1-fpm restart`
 
 ---
-### Step 8.1 *Add your user to the www-data group*
+### Step 7.1 *Add your user to the www-data group*
 >Regardless of which web server you use, you should add your user to the www-data group so that you may create/edit files belonging to the group. Replace $USER for your username, if you will not use the current user for nntmux.
 >>`sudo usermod -a -G www-data $USER`
 
@@ -349,7 +321,7 @@ Save and exit nano.
 >>`sudo reboot`
 
 
-### Step 9 *Configuring PHP:*
+### Step 8 *Configuring PHP:*
 
 >Open php.ini for the CLI SAPI (/etc/php/7.1/cli/php.ini):
 >>`sudo nano /etc/php/7.1/cli/php.ini`
@@ -383,7 +355,7 @@ If you have installed Nginx:   `sudo nano /etc/php/7.1/fpm/php.ini`
 
 >>`sudo service php7.1-fpm restart`
 
-### Step 10 *Installing extra software:*
+### Step 9 *Installing extra software:*
 
 >*[Unrar](http://en.wikipedia.org/wiki/Unrar):*
 
@@ -493,7 +465,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 ---
 
-### Step 11 *Acquiring NNTmux:*
+### Step 10 *Acquiring NNTmux:*
 
 >Switch your active group to 'www-data'.
 >>`newgrp www-data`
@@ -521,7 +493,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >>`sudo chmod -R 777 /var/www/NNTmux/public/`
 
-### Step 12 *Setting up NNTmux:*
+### Step 11 *Setting up NNTmux:*
 
 >Copy .env.example in your install root folder to .env:
 >>`cp .env.example .env`
@@ -553,7 +525,7 @@ Example: `which unrar`
 >Signing up to all the API services(Amazon/Trakt/OMDB/etc) is recommended, the keys we offer are used by many
 NNTmux sites and are throttled so you will get almost no results from those.
 
-### Step 13 *Indexing:*
+### Step 12 *Indexing:*
 
 ##### Manual indexing:
 
@@ -639,7 +611,7 @@ or
 
 >There are other automated scripts, you can open them in a text editor or ask around / do research to see what they do.
 
-### Step 14 *Extra stuff:*
+### Step 13 *Extra stuff:*
 
 >**IRCScraper:**
 
