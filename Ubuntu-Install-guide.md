@@ -625,6 +625,24 @@ or
 
 >It is possible to share comments between NNTmux and newznab sites.
 
+>**Redis server stats:**
+
+>You can enable stats monitoring of redis server (if you use it). You need to do the following:
+
+>>'sudo apt-get install redis-server php-redis'
+
+>>'sudo apt-get install rubygems ruby-dev'
+>>'sudo gem install redis-stat'
+
+>>'sudo nano /etc/redis/redis.conf'
+>>'maxmemory 128mb'
+>>'maxmemory-policy allkeys-lru'
+
+>>'sudo systemctl restart redis-server.service'
+>>'sudo systemctl enable redis-server.service'
+
+>Redis is recommended caching server
+
 ### Conclusion
 
 >For questions join IRC, server [Synirc](https://www.synirc.net/servers) channel #tmux
