@@ -507,6 +507,10 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >Run the install script:
 >>`php install_nntmux.php`
 
+>When the script has finished the install, run following 2 commands to create and populate countries table
+>>`php artisan migrate`
+>>`php artisan db:seed --class='Bhuvidya\Countries\CountriesSeeder'`
+
 >Open your web browser and point it to your site.
 
 >>If this only shows you the web servers default page, you probably need to use a domain name of some kind.
@@ -546,25 +550,6 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ##### Automatic indexing:
 
->**Indexing using the screen sequential scripts:**
-
->First install screen, screen can let you run applications in the background while closing your terminal.
->>`sudo apt-get install screen`
-
->Move to the screen sequential folder:
->>`cd /var/www/NNTmux/misc/update/nix/screen/sequential/`
-
->Run the script using screen:
->>`screen sh simple.sh`
-or
->>`screen sh simple-expanded.sh` 
-
->Now everything will run automatically.
-
->You can detach from the script, allowing you to close your terminal:
->>Press control and a together, let go and press d : `control+a d`
-
->If you want to re-attach to screen to see what is going on, type `screen -x`
 
 >**Indexing using the Tmux scripts:**
 
@@ -573,25 +558,7 @@ or
 
 >On your website, head to the admin tmux page (http://IpAddressOfYourServer/admin/tmux-edit.php)
 
->Take your time and read through all the options attentively, I will however show the settings I used below.
-
->Set `Tmux Scripts Running` to `yes`.
-
->Set `Run Sequential` to `Basic Sequential`.
-
->Set `Update Binaries` to `Simple Threaded Update`.
-
->Set `Update Releases` to `Update Releases Threaded`.
-
->Set `Postprocess Additional` to `All`.
-
->Set `Postprocess Amazon` to `Yes`.
-
->Set `Postprocess Non-Amazon` to `Properly Renamed Releases`.
-
->Set `Decrypt Hash Based Release Names` to `All`.
-
->Set `Update TV and Theater Schedules` to `yes`.
+>Take your time and read through all the options carefully.
 
 >Click on `Save Tmux Settings` at the bottom of the page.
 
