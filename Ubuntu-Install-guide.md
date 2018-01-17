@@ -510,7 +510,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >When the script has finished the install, run following 2 commands to create and populate countries table
 >>`php artisan migrate`
 
->>`php artisan db:seed --class='Bhuvidya\Countries\CountriesSeeder'`
+>>`php artisan db:seed`
 
 >Open your web browser and point it to your site.
 
