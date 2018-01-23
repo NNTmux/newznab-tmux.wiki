@@ -44,6 +44,8 @@ They might already be installed on your operating system.
 
 >>`sudo apt-get install php-pear php7.1 php7.1-cli php7.1-dev php7.1-common php7.1-curl php7.1-json php7.1-gd php7.1-mysql php7.1-mbstring php7.1-mcrypt php7.1-xml php7.1-imagick`
 
+> Use same for php7.2 (change php7.1 to php7.2), just leave out mcrypt as php7.2 has dropped support for that extension
+
 
 ### Step 5 *Installing a MySQL server and client:*
 >You have multiple choices when it comes to a MySQL server and client,
@@ -96,11 +98,6 @@ It has been reported 127.0.0.1 does not work for the hostname.
 >Do not remove the quotes on the name / hostname / password.
 
 >>`GRANT ALL ON nntmux.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' IDENTIFIED BY 'SomePassword';`
-
->**[Mandatory]** Add file permission to your MySQL user.
-
->The ALL permissions doesn't actually grant them all, you MUST add FILE:
->>`GRANT FILE ON *.* TO 'YourMySQLUsername'@'YourMySQLServerHostName';`
 
 >Exit MySQL:
 >>`quit;`
@@ -501,16 +498,10 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >Edit .env file and fill it with your data.
 >>`nano .env`
 
->Change to _install folder:
->>`cd _install`
+>Install nntmux by issuing the following command to artisan console
+>>`php artisan nntmux:install`
 
->Run the install script:
->>`php install_nntmux.php`
-
->When the script has finished the install, run following 2 commands to create and populate countries table
->>`php artisan migrate`
-
->>`php artisan db:seed`
+>You will be prompted with several questions to be sure that everything goes smoothly
 
 >Open your web browser and point it to your site.
 
@@ -552,7 +543,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 ##### Automatic indexing:
 
 
->**Indexing using the Tmux scripts:**
+>**Indexing using the Tmux scripts(this is the only option now, screen scripts have been removed):**
 
 >Install tmux, tmux is similar to screen but allows to have multiple terminals visible and other features.
 >>`sudo apt-get install tmux time`
