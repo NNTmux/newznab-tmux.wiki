@@ -473,11 +473,11 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 Now you need to copy the sample .env config file and change the settings for you NNTmux enviroment:
 
-`cp .env.example .env`
+>>`cp .env.example .env`
 
-`nano .env`
+>>`nano .env`
 
-update the following:
+>update the following:
 
 DB_HOST=yourMySQLServer
 
