@@ -523,15 +523,25 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >Install tmux 2.0, tmux is similar to screen but allows to have multiple terminals visible and other features.
 
 >>`sudo apt-get remove tmux`
+
 >>`sudo apt-get install -y exuberant-ctags cmake libevent-dev libncurses5-dev`
+
 >>`cd ~`
+
 >>`wget https://github.com/tmux/tmux/releases/download/2.0/tmux-2.0.tar.gz`
+
 >>`tar xvf tmux-2.0.tar.gz`
+
 >>`cd tmux-2.0`
+
 >>`./configure && make`
+
 >>`sudo make install`
+
 >>`cd ..`
+
 >>`rm -rf ~/tmux-2.0`
+
 >>`rm tmux-2.0.tar.gz`
 
 >On your website, head to the admin tmux page (http://IpAddressOfYourServer/admin/tmux-edit.php)
