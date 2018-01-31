@@ -687,7 +687,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >>`nano /var/www/NNTmux/nntmux/config/ircscraper_settings.php`
 
->Make sure you enable IRCScraping within the TMUX Admin settings 
+>Make sure you set "Scrape Irc Channels" to yes within the TMUX Admin settings 
 
 ---
 
