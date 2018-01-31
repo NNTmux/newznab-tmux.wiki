@@ -478,7 +478,7 @@ Now you need to copy the sample .env config file and change the settings for you
 >>`nano .env`
 
 >As a minimum update the following settings:
-
+---
 DB_HOST=yourMySQLServer
 
 DB_PORT=3306
@@ -508,8 +508,7 @@ ADMIN_PASS=AdminUserPass
 ADMIN_EMAIL=AdminUserEmailAddress
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
-
-
+---
 >Install nntmux by issuing the following commands:
 
 >>`composer install`
