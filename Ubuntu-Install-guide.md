@@ -357,8 +357,11 @@ Save and exit nano.
 >Close and save this file.
 
 >Open the Web SAPI php.ini (for PHP7 /etc/php/7.2/).
-If you have installed Apache2: `sudo nano /etc/php/7.2/apache2/php.ini`
-If you have installed Nginx:   `sudo nano /etc/php/7.2/fpm/php.ini`
+
+>If you have installed Apache2: `sudo nano /etc/php/7.2/apache2/php.ini`
+
+>If you have installed Nginx:   `sudo nano /etc/php/7.2/fpm/php.ini`
+
 >Change the settings using the same settings as the CLI SAPI.
 
 >Restart Apache2 or PHP-FPM (if you use nginx for example):
