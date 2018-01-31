@@ -681,8 +681,6 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >**Comment sharing:**
 
----
-
 >It is possible to share comments between NNTmux and newznab sites.
 
 ---
