@@ -584,26 +584,32 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >You can enable stats monitoring of redis server (if you use it). You need to do the following:
 
->>'sudo apt-get install redis-server php-redis'
+>>`sudo apt-get install redis-server php-redis`
 
->>'sudo apt-get install rubygems ruby-dev'
->>'sudo gem install redis-stat'
+>>`sudo apt-get install rubygems ruby-dev`
 
->>'sudo nano /etc/redis/redis.conf'
->>'maxmemory 128mb'
->>'maxmemory-policy allkeys-lru'
+>>`sudo gem install redis-stat`
 
->>'sudo systemctl restart redis-server.service'
->>'sudo systemctl enable redis-server.service'
+>>`sudo nano /etc/redis/redis.conf`
+
+>>`maxmemory 128mb`
+
+>>`maxmemory-policy allkeys-lru`
+
+>>`sudo systemctl restart redis-server.service`
+
+>>`sudo systemctl enable redis-server.service`
 
 >Redis is recommended caching server
 
 >**Unrar in memory:**
 
 >>`rm -R /var/www/NNTmux/resources/tmp/unrar`
+
 >>`sudo nano /etc/fstab`
 
->Add the following line to the end of the file`
+>Add the following line to the end of the file
+
 >>`tmpfs /var/www/NNTmux/resources/tmp/unrar   tmpfs  nodev,nosuid,size=256M 0 0`
 
 >>`sudo reboot`
