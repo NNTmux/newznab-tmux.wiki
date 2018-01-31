@@ -116,7 +116,7 @@ The repository below is for Ubuntu 16.04 with MariaDB 10.2
 
 >You must convert your database to InnoDB.
 
->You will be required to change the innodb_buffer_pool_size as your database grows a good starting point is 256M. You can run php show_database_size 0 to see the recommended innodb_buffer_pool_size.
+>You will be required to change the innodb_buffer_pool_size as your database grows a good starting point is 256M. You can run php show_table_sizes.php 0 from /var/www/NNTmux/misc/testing/DB to see the recommended innodb_buffer_pool_size.
 
 >>`sudo service mysql restart`
 
