@@ -9,6 +9,8 @@ When you see these, you must type them into a command line interface (terminal w
 
 > PHP 7.2 and MariaDB 10.2 are the minimum supported versions.
 
+---
+
 ### Step 1 *Updating your operating system:*
 >Update all your sources:
 >>`sudo apt-get update`
@@ -26,12 +28,22 @@ When you see these, you must type them into a command line interface (terminal w
 >You must now reboot your server.
 >>`sudo reboot`
 
+---
+
 ### Step 2 *Installing pre-requisite software:*
+
+---
+
 >These programs will be used later on to install additional software.
 They might already be installed on your operating system.
 >>`sudo apt-get install software-properties-common python-software-properties git make`
 
+---
+
 ### Step 3 *Adding a repository for the minimum supported PHP version:*
+
+---
+
 >NNtmux supports PHP version 7.2 or higher, if your distro does not have 7.2+, you must add a repository.
 
 >To add PHP 7.2 which is the current supported versions of PHP:
@@ -39,15 +51,24 @@ They might already be installed on your operating system.
 
 >>`sudo apt-get update`
 
+---
+
 ### Step 4 *Installing PHP and the required extensions:*
+
+---
+
 > Note that some extensions might be missing here,
 
 >>`sudo apt-get install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php7.2-imagick`
 
 > Do not install mcrypt as php7.2 has dropped support for that extension
 
+---
 
 ### Step 5 *Installing a MySQL server and client:*
+
+---
+
 >You have multiple choices when it comes to a MySQL server and client,
 you will need to do some research to figure out which is the best for you.
 We recommend MariaDB for most people.
@@ -70,6 +91,9 @@ The repository below is for Ubuntu 16.04 with MariaDB 10.2
 ---
 
 ### Step 6 *Configuring MySQL:*
+
+---
+
 >Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
 >>`sudo nano /etc/mysql/my.cnf`
 
@@ -121,7 +145,12 @@ It has been reported 127.0.0.1 does not work for the hostname.
 >Exit MySQL:
 >>`quit;`
 
+---
+
 ### Step 7 *Installing and configuring a web server:*
+
+---
+
 >You have many options. We will however show you 2 options, Apache2 or Nginx.
 Only install Apache2 or Nginx, do not install both to avoid issues.
 
@@ -134,6 +163,8 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
 >Now you need to check if you have apache 2.2 or apache 2.4,
 they require a different configuration.
 >>`apache2 -v`
+
+---
 
 >**Apache 2.4**:
 >*If you have Apache 2.2, scroll down lower.*
@@ -176,6 +207,8 @@ they require a different configuration.
 >>`sudo a2enmod rewrite`
 
 >>`sudo service apache2 restart`
+
+---
 
 >**Apache 2.2**
 >*Skip this if you have apache 2.4*
@@ -335,8 +368,11 @@ Save and exit nano.
 >This requires you to log back in before it takes effect. Do so now or before the Aquiring NNTmux step.
 >>`sudo reboot`
 
+---
 
 ### Step 8 *Configuring PHP:*
+
+---
 
 >Open php.ini for the CLI SAPI (/etc/php/7.2/cli/php.ini):
 >>`sudo nano /etc/php/7.2/cli/php.ini`
@@ -373,7 +409,11 @@ Save and exit nano.
 
 >>`sudo service php7.2-fpm restart`
 
+---
+
 ### Step 9 *Installing extra software:*
+
+---
 
 >*[Unrar](http://en.wikipedia.org/wiki/Unrar):*
 
@@ -407,6 +447,7 @@ Save and exit nano.
 On Ubuntu 16.04 you can use the following command to install all additional requirements or follow the individual installations steps below:
 
 >>`sudo apt-get install p7zip-full mediainfo lame ffmpeg libav-tools`
+
 ---
 
 >*[7zip](http://www.7-zip.org/):*
@@ -444,7 +485,11 @@ https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
 >>(automated compilation, possibly unmaintained)
 https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
+---
+
 ### Step 10 *Acquiring NNTmux:*
+
+---
 
 >Switch your active group to 'www-data'.
 >>`newgrp www-data`
@@ -459,9 +504,15 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >>>`sudo chmod 775 /var/www`
 
+---
+
 >[Install Composer and git clone NNTmux](https://github.com/NNTmux/newznab-tmux/wiki/Installing-Composer)
 
+---
+
 ### Step 11 *Setting up NNTmux:*
+
+---
 
 Now you need to copy the sample .env config file and change the settings for you NNTmux enviroment:
 
@@ -541,7 +592,11 @@ Example: `which unrar`
 >Signing up to all the API services(Amazon/Trakt/OMDB/etc) is recommended, the keys we offer are used by many
 NNTmux sites and are throttled so you will get almost no results from those.
 
+---
+
 ### Step 12 *Indexing:*
+
+---
 
 ##### Manual indexing:
 
@@ -564,7 +619,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >**Indexing using the Tmux scripts(this is the only option now, screen scripts have been removed):**
 
->Install tmux 2.0, tmux is similar to screen but allows to have multiple terminals visible and other features.
+>Install tmux v2.0, tmux is similar to screen but allows to have multiple terminals visible and other features.
 
 >>`sudo apt-get remove tmux`
 
@@ -610,7 +665,11 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >There are other automated scripts, you can open them in a text editor or ask around / do research to see what they do.
 
+---
+
 ### Step 13 *Extra stuff:*
+
+---
 
 >**IRCScraper:**
 
@@ -622,7 +681,11 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >**Comment sharing:**
 
+---
+
 >It is possible to share comments between NNTmux and newznab sites.
+
+---
 
 >**Redis server stats:**
 
@@ -646,6 +709,8 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >Redis is recommended caching server
 
+---
+
 >**Unrar in memory:**
 
 >>`rm -R /var/www/NNTmux/resources/tmp/unrar`
@@ -659,6 +724,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >>`sudo reboot`
 
 ---
+
 >After git cloning and seting up the indexer, edit /var/NNTmux/nntmux/config/settings.php, change the various Cache settings.
 
 ---
@@ -666,4 +732,3 @@ NNTmux sites and are throttled so you will get almost no results from those.
 ### Conclusion
 
 >For questions join IRC, server [Synirc](https://www.synirc.net/servers) channel #tmux
-
