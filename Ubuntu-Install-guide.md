@@ -142,6 +142,10 @@ It has been reported 127.0.0.1 does not work for the hostname.
 
 >>`GRANT ALL ON nntmux.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' IDENTIFIED BY 'SomePassword';`
 
+>> GRANT ALL PRIVILEGES ON *.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' WITH GRANT OPTION;
+
+>> flush privileges;
+
 >Exit MySQL:
 >>`quit;`
 
