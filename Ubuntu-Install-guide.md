@@ -379,14 +379,23 @@ Save and exit nano.
 >You can also install it by downloading the newest version (recommended, as some RAR files require version 5+):
 >Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.5.0 when this guide was updated), right click it and copy the link.
 >Replace the link below with the one you copied:
+
 >>`cd ~`
+
 >>`wget https://www.rarlab.com/rar/rarlinux-x64-5.5.0.tar.gz`
+
 >>`tar -xvf rarlinux-x64-5.5.0.tar.gz`
+
 >>`cd rar`
+
 >>`sudo make`
+
 >>`sudo make install`
+
 >>`cd ..`
+
 >>`rm -rf rar`
+
 >>`rm rarlinux-x64-5.5.0.tar.gz`
 
 ---
