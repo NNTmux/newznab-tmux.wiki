@@ -54,7 +54,7 @@ We recommend MariaDB for most people.
 
 To find out what the correct repository is for your version of Ubuntu visit: https://downloads.mariadb.org/mariadb/repositories
 
-The repository below is for Ubuntu 16.4 with MariaDB 10.2
+The repository below is for Ubuntu 16.04 with MariaDB 10.2
 
 >[MariaDB (we recommend this)](https://mariadb.com/kb/en/mariadb-versus-mysql-compatibility/):
 >>`sudo apt-get install software-properties-common`
