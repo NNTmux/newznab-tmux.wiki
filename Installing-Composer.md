@@ -20,8 +20,6 @@ You can use the following commands to install composer globally:
 
 You are now ready to download NNTmux using git:
 
-`cd /var/www/`
-
 `git clone https://github.com/NNTmux/newznab-tmux.git NNTmux`
 
 `cd /var/www/NNTmux`
