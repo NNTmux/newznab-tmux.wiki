@@ -471,6 +471,42 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 ### Step 11 *Setting up NNTmux:*
 
+Now you need to copy the sample .env config file and change the settings for you NNTmux enviroment:
+
+`cp .env.example .env`
+
+`nano .env`
+
+update the following:
+
+DB_HOST=yourMySQLServer
+
+DB_PORT=3306
+
+DB_USER=nntmuxMySQLuser
+
+DB_PASSWORD=nntmuxMySQLpassword
+
+DB_NAME=nntmux
+
+NNTP_USERNAME=YourNNTPUsername
+
+NNTP_PASSWORD=YourNNTPPassword
+
+NNTP_SERVER=YourNNTPServerAddress
+
+NNTP_PORT=119
+
+NNTP_SSLENABLED=false
+
+NNTP_SOCKET_TIMEOUT=120
+
+ADMIN_USER=AdminUserNick
+
+ADMIN_PASS=AdminUserPass
+
+ADMIN_EMAIL=AdminUserEmailAddress
+
 >Install nntmux by issuing the following commands:
 
 >>`composer install`
