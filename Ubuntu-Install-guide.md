@@ -503,13 +503,11 @@ APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 
 ---
 
->Install nntmux by issuing the following commands:
+>Install NNTmux additional components by issuing the following command:
 
 >>`composer install`
 
->During the setup (next step of this guide) you should set permissions as per below, otherwise you might fail on install:
-
->Set the permissions:
+>Set the required directory permissions:
 
 >>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
 
@@ -518,6 +516,8 @@ APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 >>`sudo chmod -R 777 /var/www/NNTmux/resources/`
 
 >>`sudo chmod -R 777 /var/www/NNTmux/public/`
+
+>Configure nntmux by issuing the following commands:
 
 >>`php artisan nntmux:install`
 
