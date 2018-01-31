@@ -681,6 +681,14 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >This helps renaming releases and gives extra information on your releases.
 
+>>` cp /var/www/NNTmux/nntmux/config/ircscraper_settings_example.php /var/www/NNTmux/nntmux/config/ircscraper_settings.php
+`
+>Update at least $username with a nickname to be used on the IRC channel
+
+>>`nano /var/www/NNTmux/nntmux/config/ircscraper_settings.php`
+
+>Make sure you enable IRCScraping within the TMUX Admin settings 
+
 ---
 
 >**Comment sharing:**
