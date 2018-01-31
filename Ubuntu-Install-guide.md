@@ -459,7 +459,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >>>`sudo chmod 775 /var/www`
 
->[Install Composer and git pull NNTmux](https://github.com/NNTmux/newznab-tmux/wiki/Installing-Composer)
+>[Install Composer and git clone NNTmux](https://github.com/NNTmux/newznab-tmux/wiki/Installing-Composer)
 
 >During the setup (next step of this guide) you should set permissions as per below, otherwise you might fail on install:
 
