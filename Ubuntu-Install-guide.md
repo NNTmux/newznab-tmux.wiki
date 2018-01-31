@@ -7,7 +7,7 @@ Ubuntu Web Guide.
 `this is an example`
 When you see these, you must type them into a command line interface (terminal window).
 
-> PHP 7.1 and MariaDB 10.1/10.2 are the minimum supported versions.
+> PHP 7.2 and MariaDB 10.2 are the minimum supported versions.
 
 ### Step 1 *Updating your operating system:*
 >Update all your sources:
@@ -29,12 +29,12 @@ When you see these, you must type them into a command line interface (terminal w
 ### Step 2 *Installing pre-requisite software:*
 >These programs will be used later on to install additional software.
 They might already be installed on your operating system.
->>`sudo apt-get install software-properties-common python-software-properties git`
+>>`sudo apt-get install software-properties-common python-software-properties git make`
 
 ### Step 3 *Adding a repository for the minimum supported PHP version:*
->NNtmux supports PHP version 7.1 or higher, if your distro does not have 7.1+, you must add a repository.
+>NNtmux supports PHP version 7.2 or higher, if your distro does not have 7.2+, you must add a repository.
 
->To add PHP 7.1 which is the current supported versions of PHP:
+>To add PHP 7.2 which is the current supported versions of PHP:
 >>`sudo add-apt-repository ppa:ondrej/php`
 
 >>`sudo apt-get update`
@@ -42,40 +42,45 @@ They might already be installed on your operating system.
 ### Step 4 *Installing PHP and the required extensions:*
 > Note that some extensions might be missing here,
 
->>`sudo apt-get install php-pear php7.1 php7.1-cli php7.1-dev php7.1-common php7.1-curl php7.1-json php7.1-gd php7.1-mysql php7.1-mbstring php7.1-mcrypt php7.1-xml php7.1-imagick`
+>>`sudo apt-get install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php7.2-imagick`
 
-> Use same for php7.2 (change php7.1 to php7.2), just leave out mcrypt as php7.2 has dropped support for that extension
+> Do not install mcrypt as php7.2 has dropped support for that extension
 
 
 ### Step 5 *Installing a MySQL server and client:*
 >You have multiple choices when it comes to a MySQL server and client,
 you will need to do some research to figure out which is the best for you.
 We recommend MariaDB for most people.
-Only install one of the following three to avoid issues.
 
 >[MariaDB (we recommend this)](https://mariadb.com/kb/en/mariadb-versus-mysql-compatibility/):
+>>`sudo apt-get install software-properties-common`
+>>`sudo apt-key adv --recv-keys --keyserver hkp://keyserver.ubuntu.com:80 0xF1656F24C74CD1D8`
+>>`sudo add-apt-repository 'deb [arch=amd64,i386,ppc64el] http://www.ftp.saix.net/DB/mariadb/repo/10.2/ubuntu xenial main'`
+>>`sudo apt update`
 >>`sudo apt-get install mariadb-server mariadb-client libmysqlclient-dev`
 
 ---
 
 ### Step 6 *Configuring MySQL:*
 >Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
->>`sudo nano /etc/mysql/my.cnf`
+>>`sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf`
 
 >Add (or change them if they already exist ; they go under the [mysqld] section) the following:
 >>`max_allowed_packet = 16M`
-
 >>`group_concat_max_len = 8192`
 
 >Add (or change them if they already exist ; they go under the [innodb] section) the following:
 
 >>`innodb_file_format = BARRACUDA`
-
 >>`innodb_large_prefix = 1`
+>>`innodb_file_per_table = 1`
+>>`innodb_buffer_pool_size = 256M`
 
 >Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.
-
 >You must convert your database to InnoDB.
+>You will be required to change the innodb_buffer_pool_size as your database grows a good starting point is 256M. You can run php show_database_size 0 to see the recommended innodb_buffer_pool_size.
+
+>>`sudo service mysql restart`
 
 ---
 
@@ -109,8 +114,8 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
 >*[Apache](http://httpd.apache.org/):*
 >>`sudo apt-get install apache2`
 
->If you have installed PHP 7, you also need to install the following package:
->>`sudo apt-get install libapache2-mod-php7.0`
+>You also need to install the following package:
+>>`sudo apt-get install libapache2-mod-php7.2`
 
 >Now you need to check if you have apache 2.2 or apache 2.4,
 they require a different configuration.
@@ -149,7 +154,6 @@ they require a different configuration.
 >Save and exit nano.
 
 >Disable the default site, enable NNTmux, enable rewrite, restart apache:
->>`sudo a2dissite 00-default`
 
 >>`sudo a2dissite 000-default`
 
@@ -222,7 +226,7 @@ If you wish to install the newest stable version of Nginx, follow these steps.
 >**[Optional - End]**
 
 >Install php fpm, which sends the PHP files to Nginx:
->>`sudo apt-get install -y php7.1-fpm`
+>>`sudo apt-get install -y php7.2-fpm`
 
 >Create a nginx configuration file for your NNTmux website:
 >>`sudo nano /etc/nginx/sites-available/NNTmux`
@@ -278,7 +282,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
             # Uncomment the following line and comment the .sock line if you want to use TCP.
             #fastcgi_pass 127.0.0.1:9000;
-            fastcgi_pass unix:/var/run/php7.1-fpm.sock;
+            fastcgi_pass unix:/var/run/php7.2-fpm.sock;
 
             # The next two lines should go in your fastcgi_params
             fastcgi_index index.php;
@@ -290,7 +294,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
 >If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit www.conf to listen on it instead of sockets:
 >>`sudo nano /etc/php/version.number/fpm/pool.d/www.conf`
-Change `listen = /var/run/php7.1-fpm.sock` to `listen = 127.0.0.1:9000`
+Change `listen = /var/run/php7.2-fpm.sock` to `listen = 127.0.0.1:9000`
 Save and exit nano.
 
 >Create a log folder if it does not exist:
@@ -304,10 +308,10 @@ Save and exit nano.
 >Make NNTmux the default Nginx site:
 >>`sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux`
 
->Restart Nginx and php7.1-fpm:
+>Restart Nginx and php7.2-fpm:
 >>`sudo service nginx restart`
 
->>`sudo service php7.1-fpm restart` or `sudo /etc/init.d/php7.1-fpm restart`
+>>`sudo service php7.2-fpm restart` or `sudo /etc/init.d/php7.2-fpm restart`
 
 ---
 ### Step 7.1 *Add your user to the www-data group*
@@ -320,8 +324,8 @@ Save and exit nano.
 
 ### Step 8 *Configuring PHP:*
 
->Open php.ini for the CLI SAPI (/etc/php/7.1/cli/php.ini):
->>`sudo nano /etc/php/7.1/cli/php.ini`
+>Open php.ini for the CLI SAPI (/etc/php/7.2/cli/php.ini):
+>>`sudo nano /etc/php/7.2/cli/php.ini`
 
 >Change the following settings:
 >>`max_execution_time = 120`
@@ -342,15 +346,15 @@ Save and exit nano.
 
 >Close and save this file.
 
->Open the Web SAPI php.ini (for PHP7 /etc/php/7.1/).
-If you have installed Apache2: `sudo nano /etc/php/7.1/apache2/php.ini`
-If you have installed Nginx:   `sudo nano /etc/php/7.1/fpm/php.ini`
+>Open the Web SAPI php.ini (for PHP7 /etc/php/7.2/).
+If you have installed Apache2: `sudo nano /etc/php/7.2/apache2/php.ini`
+If you have installed Nginx:   `sudo nano /etc/php/7.2/fpm/php.ini`
 >Change the settings using the same settings as the CLI SAPI.
 
 >Restart Apache2 or PHP-FPM (if you use nginx for example):
 >>`sudo service apache2 restart`
 
->>`sudo service php7.1-fpm restart`
+>>`sudo service php7.2-fpm restart`
 
 ### Step 9 *Installing extra software:*
 
@@ -360,21 +364,17 @@ If you have installed Nginx:   `sudo nano /etc/php/7.1/fpm/php.ini`
 >> `sudo apt-get install unrar`
 
 >You can also install it by downloading the newest version (recommended, as some RAR files require version 5+):
->Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.5 beta when this guide was updated), right click it and copy the link.
+>Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.5.0 when this guide was updated), right click it and copy the link.
 >Replace the link below with the one you copied:
->>`mkdir -p ~/new_unrar && cd ~/new_unrar`
-
->>`wget http://www.rarlab.com/rar/rarlinux-x64-5.5.b4.tar.gz`
-
->>`tar -xzf rarlinux*.tar.gz`
-
->>`sudo mv /usr/bin/unrar /usr/bin/unrar_old`
-
->>`sudo mv rar/unrar /usr/bin/unrar`
-
->>`sudo chmod 755 /usr/bin/unrar`
-
->>`cd ~/ && rm -rf ~/new_unrar`
+>>`cd ~`
+>>`wget https://www.rarlab.com/rar/rarlinux-x64-5.5.0.tar.gz`
+>>`tar -xvf rarlinux-x64-5.5.0.tar.gz`
+>>`cd rar`
+>>`sudo make`
+>>`sudo make install`
+>>`cd ..`
+>>`rm -rf rar`
+>>`rm rarlinux-x64-5.5.0.tar.gz`
 
 ---
 
@@ -414,51 +414,7 @@ https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
 https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 ---
->After git cloning and seting up the indexer, edit nntmux/config/settings.php, change the various Cache settings.
-
----
-
->*[yEnc](http://en.wikipedia.org/wiki/YEnc):*
-
->You have 3 choices:
-
->NNTmux has a PHP method which decodes yEnc but has very poor performance
-
->There is a new php-yenc extension, created by niel. You can get it [here](https://github.com/niel/php-yenc/releases) it supports PHP5.6, PHP7.0 and PHP7.1 (separate deb packages). This extension is highly recommended.
-
->If you have installed the new php-yenc extension, extension will be used by default, if not, built in php extension will be used
-
->*[php-yenc](https://github.com/niel/php-yenc/releases):*
-
->>`wget https://github.com/niel/php-yenc/releases/download/v1.3.0/php7.1-yenc_1.3.0_amd64.deb`
-
->>`sudo dpkg  -i php7.1-yenc_1.3.0_amd64.deb`
-
->*[yydecode](http://yydecode.sourceforge.net/):*
-
->>`cd ~/`
-
->>`mkdir -p yydecode`
-
->>`cd yydecode/`
-
->>`wget https://sourceforge.net/projects/yydecode/files/yydecode/0.2.10/yydecode-0.2.10.tar.gz`
-
->>`tar -xzf yydecode-0.2.10.tar.gz`
-
->>`cd yydecode-0.2.10/`
-
->>`./configure`
-
->>`make`
-
->>`sudo make install`
-
->>`make clean`
-
->>`cd ~/`
-
->>`rm -rf yydecode/`
+>After git cloning and seting up the indexer, edit /var/NNTmux/nntmux/config/settings.php, change the various Cache settings.
 
 ---
 
@@ -470,7 +426,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >Switch to the system's www location.
 >>`cd /var/www/`
 
->>This folder should have been created when apache2 was installed (by php7.1 dependencies). If, for whatever reason, it did not do:
+>>This folder should have been created when apache2 was installed (by php7.2 dependencies). If, for whatever reason, it did not do:
 >>>`mkdir -p /var/www`
 
 >>>`sudo chown www-data:www-data /var/www`
@@ -479,12 +435,13 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >[Install Composer](https://github.com/NNTmux/newznab-tmux/wiki/Installing-Composer)
 
+>During the setup (next step of this guide) you should set permissions as per below, otherwise you might fail on install:
+
 >Set the permissions:
 
->During the setup (next step of this guide) you should set perms to 777 to make things easier, otherwise you might fail on install:
 >>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
 
->>`sudo chmod -R 777 /var/www/NNTmux/storage/'
+>>`sudo chmod -R 777 /var/www/NNTmux/storage/`
 
 >>`sudo chmod -R 777 /var/www/NNTmux/resources/`
 
@@ -492,13 +449,9 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 ### Step 11 *Setting up NNTmux:*
 
->Copy .env.example in your install root folder to .env:
->>`cp .env.example .env`
+>Install nntmux by issuing the following commands:
 
->Edit .env file and fill it with your data.
->>`nano .env`
-
->Install nntmux by issuing the following command to artisan console
+>>`composer install`
 >>`php artisan nntmux:install`
 
 >You will be prompted with several questions to be sure that everything goes smoothly
@@ -542,11 +495,21 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ##### Automatic indexing:
 
-
 >**Indexing using the Tmux scripts(this is the only option now, screen scripts have been removed):**
 
->Install tmux, tmux is similar to screen but allows to have multiple terminals visible and other features.
->>`sudo apt-get install tmux time`
+>Install tmux 2.0, tmux is similar to screen but allows to have multiple terminals visible and other features.
+
+>>`sudo apt-get remove tmux`
+>>`sudo apt-get install -y exuberant-ctags cmake libevent-dev libncurses5-dev`
+>>`cd ~`
+>>`wget https://github.com/tmux/tmux/releases/download/2.0/tmux-2.0.tar.gz`
+>>`tar xvf tmux-2.0.tar.gz`
+>>`cd tmux-2.0`
+>>`./configure && make`
+>>`sudo make install`
+>>`cd ..`
+>>`rm -rf ~/tmux-2.0`
+>>`rm tmux-2.0.tar.gz`
 
 >On your website, head to the admin tmux page (http://IpAddressOfYourServer/admin/tmux-edit.php)
 
@@ -601,6 +564,16 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >>'sudo systemctl enable redis-server.service'
 
 >Redis is recommended caching server
+
+>**Unrar in memory:**
+
+>>`rm -R /var/www/NNTmux/resources/tmp/unrar`
+>>`sudo nano /etc/fstab`
+
+>Add the following line to the end of the file`
+>>`tmpfs /var/www/NNTmux/resources/tmp/unrar   tmpfs  nodev,nosuid,size=256M 0 0`
+
+>>`sudo reboot`
 
 ### Conclusion
 
