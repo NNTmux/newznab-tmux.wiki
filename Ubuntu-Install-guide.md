@@ -404,6 +404,11 @@ Save and exit nano.
 
 ---
 
+On Ubuntu 16.04 you can use the following command to install all additional requirements or follow the individual installations steps below:
+
+>>`sudo apt-get install p7zip-full mediainfo lame ffmpeg libav-tools`
+---
+
 >*[7zip](http://www.7-zip.org/):*
 >>`sudo apt-get install p7zip-full`
 
