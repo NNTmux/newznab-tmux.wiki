@@ -474,6 +474,7 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 >Install nntmux by issuing the following commands:
 
 >>`composer install`
+
 >>`php artisan nntmux:install`
 
 >You will be prompted with several questions to be sure that everything goes smoothly
