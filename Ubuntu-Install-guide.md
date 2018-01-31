@@ -85,7 +85,9 @@ We recommend MariaDB for most people.
 >>`innodb_buffer_pool_size = 256M`
 
 >Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.
+
 >You must convert your database to InnoDB.
+
 >You will be required to change the innodb_buffer_pool_size as your database grows a good starting point is 256M. You can run php show_database_size 0 to see the recommended innodb_buffer_pool_size.
 
 >>`sudo service mysql restart`
