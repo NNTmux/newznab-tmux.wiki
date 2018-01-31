@@ -508,7 +508,9 @@ ADMIN_PASS=AdminUserPass
 ADMIN_EMAIL=AdminUserEmailAddress
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
+
 ---
+
 >Install nntmux by issuing the following commands:
 
 >>`composer install`
