@@ -2,7 +2,7 @@ Now it is time to [install Composer](https://getcomposer.org/doc/00-intro.md#dow
 We recommend the global method, as we do not provide the composer.phar file in our repo.  
  	**NOTE** Commands below assume you followed the getComposer site's instructions and renamed composer.phar to composer.
 
-You can use the following to install composer globally:
+You can use the following commands to install composer globally:
 
 >>`cd /var/www`
 
