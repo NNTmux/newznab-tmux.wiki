@@ -67,7 +67,7 @@ We recommend MariaDB for most people.
 
 ### Step 6 *Configuring MySQL:*
 >Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
->>`sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf`
+>>`sudo nano /etc/mysql/my.cnf`
 
 >Add (or change them if they already exist ; they go under the [mysqld] section) the following:
 >>`max_allowed_packet = 16M`
