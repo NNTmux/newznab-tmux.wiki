@@ -461,18 +461,6 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 >[Install Composer and git clone NNTmux](https://github.com/NNTmux/newznab-tmux/wiki/Installing-Composer)
 
->During the setup (next step of this guide) you should set permissions as per below, otherwise you might fail on install:
-
->Set the permissions:
-
->>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
-
->>`sudo chmod -R 777 /var/www/NNTmux/storage/`
-
->>`sudo chmod -R 777 /var/www/NNTmux/resources/`
-
->>`sudo chmod -R 777 /var/www/NNTmux/public/`
-
 ### Step 11 *Setting up NNTmux:*
 
 Now you need to copy the sample .env config file and change the settings for you NNTmux enviroment:
@@ -518,6 +506,18 @@ APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 >Install nntmux by issuing the following commands:
 
 >>`composer install`
+
+>During the setup (next step of this guide) you should set permissions as per below, otherwise you might fail on install:
+
+>Set the permissions:
+
+>>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
+
+>>`sudo chmod -R 777 /var/www/NNTmux/storage/`
+
+>>`sudo chmod -R 777 /var/www/NNTmux/resources/`
+
+>>`sudo chmod -R 777 /var/www/NNTmux/public/`
 
 >>`php artisan nntmux:install`
 
