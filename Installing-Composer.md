@@ -2,7 +2,7 @@ Now it is time to [install Composer](https://getcomposer.org/doc/00-intro.md#dow
 We recommend the global method, as we do not provide the composer.phar file in our repo.  
  	**NOTE** Commands below assume you followed the getComposer site's instructions and renamed composer.phar to composer.
 
-Or you can use the following to install composer globally:
+You can use the following to install composer globally:
 
 >>`cd /var/www`
 
@@ -18,13 +18,13 @@ Or you can use the following to install composer globally:
 
 >>`composer -V`
 
-Then you are ready to download NNTmux:
+You are now ready to download NNTmux using git:
 
 `cd /var/www/`
 
 `git clone https://github.com/NNTmux/newznab-tmux.git NNTmux`
 
-`cd \var\www\NNTmux`
+`cd /var/www/NNTmux`
 
 If you want to be on stable branch:
 
@@ -34,7 +34,7 @@ or on dev:
 
 `git checkout dev`
 
-Now you need to copy and configure the .env file:
+Now you need to copy the sample .env config file and change the settings for you NNTmux enviroment:
 
 `cp .env.example .env`
 
@@ -42,36 +42,19 @@ Now you need to copy and configure the .env file:
 
 update the following:
 
-DB_HOST=127.0.0.1
-
+DB_HOST=yourMySQLServer
 DB_PORT=3306
-
-DB_SOCKET=
-
 DB_USER=nntmuxMySQLuser
-
 DB_PASSWORD=nntmuxMySQLpassword
-
 DB_NAME=nntmux
 
-DB_PCONNECT=false
-
-
 NNTP_USERNAME=YourNNTPUsername
-
 NNTP_PASSWORD=YourNNTPPassword
-
 NNTP_SERVER=YourNNTPServerAddress
-
 NNTP_PORT=119
-
 NNTP_SSLENABLED=false
-
 NNTP_SOCKET_TIMEOUT=120
 
-
-ADMIN_USER=
-
-ADMIN_PASS=
-
-ADMIN_EMAIL=
+ADMIN_USER=AdminUserNick
+ADMIN_PASS=AdminUserPass
+ADMIN_EMAIL=AdminUserEmailAddress
