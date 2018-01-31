@@ -102,6 +102,8 @@ The repository below is for Ubuntu 16.04 with MariaDB 10.2
 
 >>`group_concat_max_len = 8192`
 
+>>`max_connections = 200`
+
 >Add (or change them if they already exist ; they go under the [innodb] section) the following:
 
 >>`innodb_file_format = BARRACUDA`
