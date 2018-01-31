@@ -439,11 +439,6 @@ https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
 >>(automated compilation, possibly unmaintained)
 https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
----
->After git cloning and seting up the indexer, edit /var/NNTmux/nntmux/config/settings.php, change the various Cache settings.
-
----
-
 ### Step 10 *Acquiring NNTmux:*
 
 >Switch your active group to 'www-data'.
@@ -657,6 +652,11 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >>`tmpfs /var/www/NNTmux/resources/tmp/unrar   tmpfs  nodev,nosuid,size=256M 0 0`
 
 >>`sudo reboot`
+
+---
+>After git cloning and seting up the indexer, edit /var/NNTmux/nntmux/config/settings.php, change the various Cache settings.
+
+---
 
 ### Conclusion
 
