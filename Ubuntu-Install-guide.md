@@ -699,7 +699,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
-**SPHINX Search**
+>**SPHINX Search:**
 
 ---
 
