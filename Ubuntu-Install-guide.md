@@ -168,8 +168,6 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
 >You also need to install the following package:
 >>`sudo apt-get install libapache2-mod-php7.2`
 
->Now you need to check if you have apache 2.2 or apache 2.4,
-they require a different configuration.
 >>`apache2 -v`
 
 ---
