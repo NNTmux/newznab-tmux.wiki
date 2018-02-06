@@ -175,7 +175,6 @@ they require a different configuration.
 ---
 
 >**Apache 2.4**:
->*If you have Apache 2.2, scroll down lower.*
 
 >Create a site configuration file:
 >>`sudo nano /etc/apache2/sites-available/NNTmux.conf`
@@ -211,43 +210,6 @@ they require a different configuration.
 >>`sudo a2dissite 000-default`
 
 >>`sudo a2ensite NNTmux.conf`
-
->>`sudo a2enmod rewrite`
-
->>`sudo service apache2 restart`
-
----
-
->**Apache 2.2**
->*Skip this if you have apache 2.4*
-
->Create a site configuration file:
->>`sudo nano /etc/apache2/sites-available/NNTmux`
-
->Paste the following into it (changing your paths as required):
-
-    <VirtualHost *:80>
-        ServerAdmin webmaster@localhost
-        ServerName localhost
-        DocumentRoot "/var/www/NNTmux/public"
-        LogLevel warn
-        ServerSignature Off
-        ErrorLog /var/log/apache2/error.log
-        <Directory "/var/www/NNTmux/public">
-            Options FollowSymLinks
-            AllowOverride All
-            Order allow,deny
-            allow from all
-        </Directory>
-        Alias /covers /var/www/NNTmux/resources/covers
-    </VirtualHost>
-
->Save and exit nano.
-
->Disable the default site, enable NNTmux, enable rewrite, restart apache:
->>`sudo a2dissite default`
-
->>`sudo a2ensite NNTmux`
 
 >>`sudo a2enmod rewrite`
 
@@ -563,6 +525,8 @@ ADMIN_EMAIL=AdminUserEmailAddress
 APP_ENV=local
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
+
+>You should only use ALL_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production will expose sensitive information to the internet.
 
 ---
 
