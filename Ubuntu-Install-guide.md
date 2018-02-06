@@ -741,6 +741,8 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >>`php populate_rt_indexes.php releases_rt`
 
+---
+
 >**Comment sharing:**
 
 >It is possible to share comments between NNTmux and newznab sites.
