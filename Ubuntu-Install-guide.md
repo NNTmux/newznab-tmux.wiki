@@ -59,7 +59,7 @@ They might already be installed on your operating system.
 
 > Note that some extensions might be missing here,
 
->>`sudo apt-get install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php7.2-imagick`
+>>`sudo apt-get install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php-imagick`
 
 > Do not install mcrypt as php7.2 has dropped support for that extension
 
@@ -85,6 +85,8 @@ The repository below is for Ubuntu 16.04 with MariaDB 10.2
 >>`sudo add-apt-repository 'deb [arch=amd64,i386,ppc64el] http://www.ftp.saix.net/DB/mariadb/repo/10.2/ubuntu xenial main'`
 
 >>`sudo apt update`
+
+>>`sudo apt-get upgrade`
 
 >>`sudo apt-get install mariadb-server mariadb-client libmysqlclient-dev`
 
