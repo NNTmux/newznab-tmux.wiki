@@ -560,6 +560,8 @@ ADMIN_PASS=AdminUserPass
 
 ADMIN_EMAIL=AdminUserEmailAddress
 
+APP_ENV=local
+
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 
 ---
