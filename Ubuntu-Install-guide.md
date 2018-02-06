@@ -522,7 +522,9 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 ---
 
-Now you need to copy the sample .env config file and change the settings for you NNTmux enviroment:
+Now you need to copy the sample .env config file and change the settings for you NNTmux environment:
+
+>>`cp /var/www/NNTmux/nntmux/config/settings.example.php /var/www/NNTmux/nntmux/config/settings.php`
 
 >>`cp .env.example .env`
 
