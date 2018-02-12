@@ -59,7 +59,7 @@ They might already be installed on your operating system.
 
 > Note that some extensions might be missing here,
 
->>`sudo apt-get install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php-imagick`
+>>`sudo apt-get install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php7.2-bcmath php-imagick`
 
 > Do not install mcrypt as php7.2 has dropped support for that extension
 
