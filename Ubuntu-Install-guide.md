@@ -392,23 +392,19 @@ Save and exit nano.
 >Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.5.0 when this guide was updated), right click it and copy the link.
 >Replace the link below with the one you copied:
 
->>`cd ~`
+>>`mkdir -p ~/new_unrar && cd ~/new_unrar`
 
->>`wget https://www.rarlab.com/rar/rarlinux-x64-5.5.0.tar.gz`
+>>`wget http://www.rarlab.com/rar/rarlinux-x64-5.2.1.tar.gz`
 
->>`tar -xvf rarlinux-x64-5.5.0.tar.gz`
+>>`tar -xzf rarlinux*.tar.gz`
 
->>`cd rar`
+>>`sudo mv /usr/bin/unrar /usr/bin/unrar4`
 
->>`sudo make`
+>>`sudo mv rar/unrar /usr/bin/unrar`
 
->>`sudo make install`
+>>`sudo chmod 755 /usr/bin/unrar`
 
->>`cd ..`
-
->>`rm -rf rar`
-
->>`rm rarlinux-x64-5.5.0.tar.gz`
+>>`cd ~/ && rm -rf ~/new_unrar`
 
 ---
 
@@ -527,6 +523,10 @@ APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 >You should only use ALL_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production will expose sensitive information to the internet.
 
 ---
+
+>For faster installs with composer, we suggest installing hirak/prestissimo, which can speed up installing of required components from minutes to seconds:
+
+>>`composer global require hirak/prestissimo`
 
 >Install NNTmux additional components by issuing the following command:
 
