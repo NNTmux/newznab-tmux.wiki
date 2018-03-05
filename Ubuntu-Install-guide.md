@@ -480,8 +480,6 @@ https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
 
 Now you need to copy the sample .env config file and change the settings for you NNTmux environment:
 
->>`cp /var/www/NNTmux/nntmux/config/settings.example.php /var/www/NNTmux/nntmux/config/settings.php`
-
 >>`cp .env.example .env`
 
 >>`nano .env`
@@ -651,11 +649,9 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >This helps renaming releases and gives extra information on your releases.
 
->>` cp /var/www/NNTmux/nntmux/config/ircscraper_settings_example.php /var/www/NNTmux/nntmux/config/ircscraper_settings.php`
+> You need to edit your .env file for irc settings change, or defaults from config/irc_settings.php will be used
 
->Update at least $username with a nickname to be used on the IRC channel
-
->>`nano /var/www/NNTmux/nntmux/config/ircscraper_settings.php`
+>Update at least IRC_USERNAME with a nickname to be used on the IRC channel
 
 >Make sure you set "Scrape Irc Channels" to yes within the TMUX Admin settings 
 
@@ -693,9 +689,6 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >>`quit;`
 
->>`sudo nano /var/www/NNTmux/nntmux/config/settings.php`
-
->Change define('NN_RELEASE_SEARCH_TYPE', 0); to define('NN_RELEASE_SEARCH_TYPE', 2);`
 
 >>`cd /var/www/NNTmux/misc/sphinxsearch/`
 
@@ -746,10 +739,6 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >>`tmpfs /var/www/NNTmux/resources/tmp/unrar   tmpfs  nodev,nosuid,size=256M 0 0`
 
 >>`sudo reboot`
-
----
-
->After git cloning and seting up the indexer, edit /var/NNTmux/nntmux/config/settings.php, change the various Cache settings.
 
 ---
 
