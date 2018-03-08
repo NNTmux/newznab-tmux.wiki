@@ -446,9 +446,6 @@ libmediainfo, libzen0 and mediainfo (CLI)
 >>(manual compilation)
 https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
 
->>(automated compilation, possibly unmaintained)
-https://github.com/jonnyboy/installers/blob/master/compile_ffmpeg.sh
-
 ---
 
 ### Step 10 *Acquiring NNTmux:*
@@ -518,7 +515,7 @@ APP_ENV=local
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 
->You should only use ALL_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production will expose sensitive information to the internet.
+>You should only use APP_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production will expose sensitive information to the internet.
 
 ---
 
