@@ -116,6 +116,8 @@ The repository below is for Ubuntu 16.04 with MariaDB 10.2
 
 >>`innodb_buffer_pool_size = 256M`
 
+>If you are using MariaDB 10.3, ommit innodb_file_format = BARRACUDA and innodb_large_prefix = 1 from my.cnf as they are deprecated in 10.3 version.
+
 >Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.
 
 >You must convert your database to InnoDB.
@@ -272,24 +274,12 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
         }
 
         location / {
-            try_files $uri $uri/ @rewrites;
+            try_files $uri $uri/ /index.php?$query_string;
         }
 
         location ^~ /covers/ {
             # This is where the NNTmux covers folder should be in.
             root /var/www/NNTmux/resources;
-        }
-
-        location @rewrites {
-            rewrite ^/([^/\.]+)/([^/]+)/([^/]+)/? /index.php?page=$1&id=$2&subpage=$3 last;
-            rewrite ^/([^/\.]+)/([^/]+)/?$ /index.php?page=$1&id=$2 last;
-            rewrite ^/([^/\.]+)/?$ /index.php?page=$1 last;
-        }
-
-        location /admin {
-        }
-
-        location /install {
         }
 
         location ~ \.php$ {
@@ -439,9 +429,6 @@ libmediainfo, libzen0 and mediainfo (CLI)
 
 >*[FFmpeg](http://www.ffmpeg.org/) or [avconv](http://libav.org/avconv.html):*
 
->On newer versions of ubuntu (14.04+) you can install avconv:
->>`sudo apt-get install libav-tools`
-
 >You can alternatively install ffmpeg:
 >>(manual compilation)
 https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
@@ -511,11 +498,13 @@ ADMIN_PASS=AdminUserPass
 
 ADMIN_EMAIL=AdminUserEmailAddress
 
-APP_ENV=local
+APP_ENV=production
+
+APP_DEBUG=false
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 
->You should only use APP_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production will expose sensitive information to the internet.
+>You should only use APP_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production and disabling debug will expose sensitive information to the internet.
 
 ---
 
@@ -569,7 +558,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ##### Manual indexing:
 
->Head to the "view groups" admin section of the site. (http://IpAddressOfYourServer/admin/group-list.php)
+>Head to the "view groups" admin section of the site. (http://IpAddressOfYourServer/admin/group-list)
 
 >Turn on a group or two (alt.binaries.teevee is recommended).
 
@@ -612,7 +601,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >>`rm tmux-2.0.tar.gz`
 
->On your website, head to the admin tmux page (http://IpAddressOfYourServer/admin/tmux-edit.php)
+>On your website, head to the admin tmux page (http://IpAddressOfYourServer/admin/tmux-edit)
 
 >Take your time and read through all the options carefully.
 
@@ -628,7 +617,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >You can now detach from tmux using this keyboard combo(press control and a, let go press d): `control+a d`
 
->To re-attach to tmux, type `tmux attach`
+>To re-attach to tmux, type `tmux attach` or `tmux att`
 
 ---
 
