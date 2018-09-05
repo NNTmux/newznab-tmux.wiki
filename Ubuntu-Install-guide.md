@@ -577,29 +577,12 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >**Indexing using the Tmux scripts(this is the only option now, screen scripts have been removed):**
 
->Install tmux v2.0, tmux is similar to screen but allows to have multiple terminals visible and other features.
+>Install tmux, tmux is similar to screen but allows to have multiple terminals visible and other features.
 
->>`sudo apt-get remove tmux`
+>>`sudo apt-get purge tmux`
 
->>`sudo apt-get install -y exuberant-ctags cmake libevent-dev libncurses5-dev`
-
->>`cd ~`
-
->>`wget https://github.com/tmux/tmux/releases/download/2.0/tmux-2.0.tar.gz`
-
->>`tar xvf tmux-2.0.tar.gz`
-
->>`cd tmux-2.0`
-
->>`./configure && make`
-
->>`sudo make install`
-
->>`cd ..`
-
->>`rm -rf ~/tmux-2.0`
-
->>`rm tmux-2.0.tar.gz`
+>Run the included tmux install script, it will fetch, compile and install latest tmux from their official github page
+>>`./install_tmux.sh`
 
 >On your website, head to the admin tmux page (http://IpAddressOfYourServer/admin/tmux-edit)
 
