@@ -552,6 +552,47 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
+>**[Mandatory]** **SPHINX Search:**
+
+---
+
+>>`sudo add-apt-repository ppa:builds/sphinxsearch-rel22`
+
+>>`sudo apt-get update`
+
+>>`sudo apt-get install sphinxsearch`
+
+>>`sudo service sphinxsearch stop`
+
+>>`sudo mv /etc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf.1`
+
+>>`sudo cp /var/www/NNTmux/misc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf`
+
+>>`sudo mkdir -p /var/lib/sphinxsearch/data/`
+
+>>`sudo mkdir -p /var/log/sphinxsearch/`
+
+>>`sudo service sphinxsearch start`
+
+>>`mysql -u root -p`
+
+>>`show engines;`
+
+>If there is no mention of sphinx, you need to perform a one time install of the plugin by simply typing:
+
+>>`INSTALL SONAME 'ha_sphinx';`
+
+>>`quit;`
+
+
+>>`cd /var/www/NNTmux/misc/sphinxsearch/`
+
+>>`php create_se_tables.php 0 9312`
+
+>>`php populate_rt_indexes.php releases_rt`
+
+---
+
 ### Step 12 *Indexing:*
 
 ---
@@ -623,47 +664,6 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >Update at least IRC_USERNAME with a nickname to be used on the IRC channel
 
 >Make sure you set "Scrape Irc Channels" to yes within the TMUX Admin settings 
-
----
-
->**SPHINX Search:**
-
----
-
->>`sudo add-apt-repository ppa:builds/sphinxsearch-rel22`
-
->>`sudo apt-get update`
-
->>`sudo apt-get install sphinxsearch`
-
->>`sudo service sphinxsearch stop`
-
->>`sudo mv /etc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf.1`
-
->>`sudo cp /var/www/NNTmux/misc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf`
-
->>`sudo mkdir -p /var/lib/sphinxsearch/data/`
-
->>`sudo mkdir -p /var/log/sphinxsearch/`
-
->>`sudo service sphinxsearch start`
-
->>`mysql -u root -p`
-
->>`show engines;`
-
->If there is no mention of sphinx, you need to perform a one time install of the plugin by simply typing:
-
->>`INSTALL SONAME 'ha_sphinx';`
-
->>`quit;`
-
-
->>`cd /var/www/NNTmux/misc/sphinxsearch/`
-
->>`php create_se_tables.php 0 9312`
-
->>`php populate_rt_indexes.php releases_rt`
 
 ---
 
