@@ -24,10 +24,22 @@ You are now ready to download NNTmux using git:
 
 `cd /var/www/NNTmux`
 
-If you want to be on stable branch:
+If you want to be on stable release, you should do:
 
-`git checkout 0.x`
+`git fetch --all --tags --prune`
 
-or on dev:
+`git checkout master`
+
+or 
+
+`git checkout {tag}`
+
+where tag is the release version you want to checkout, ie:
+
+`git checkout v1.0.9`
+
+Be aware that your version would be in detached state, so you will not receive any updates untill you switch to another branch and pull changes and checkout the new version
+
+Or if you want to be on dev:
 
 `git checkout dev`
