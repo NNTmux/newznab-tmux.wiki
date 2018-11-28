@@ -697,20 +697,6 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
->**Unrar in memory:**
-
->>`rm -R /var/www/NNTmux/resources/tmp/unrar`
-
->>`sudo nano /etc/fstab`
-
->Add the following line to the end of the file
-
->>`tmpfs /var/www/NNTmux/resources/tmp/unrar tmpfs  nodev,nosuid,size=256M 0 0`
-
->>`sudo reboot`
-
----
-
 ### Queues
 
 [Email queues](https://github.com/NNTmux/newznab-tmux/wiki/Email-queue)
