@@ -504,6 +504,12 @@ APP_DEBUG=false
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 
+APP_DOMAIN=
+
+SESSION_DOMAIN=
+
+>If command `hostname -f` reports empty hostname use above settings, if they report correct domain, you can use that for APP and SESSION domains.
+
 >You should only use APP_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production and disabling debug will expose sensitive information to the internet.
 
 ---
@@ -517,6 +523,16 @@ APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 >>`composer install`
 
 >Set the required directory permissions:
+
+Folders must be owned by www-data group (`sudo chown -R youruser:www-data + foldername`)
+
+>>`sudo chown -R your_user:www-data /var/www/NNTmux/bootstrap/cache/` 
+
+>>`sudo chown -R your_user:www-data /var/www/NNTmux/storage/logs/` 
+
+>>`sudo chown -R your_user:www-data /var/www/NNTmux/resources/tmp/` 
+
+>>`sudo chown -R your_user:www-data /var/www/NNTmux/public/` 
 
 >>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
 
