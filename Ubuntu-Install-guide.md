@@ -615,18 +615,8 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ##### Manual indexing:
 
->Head to the "view groups" admin section of the site. (http://IpAddressOfYourServer/admin/group-list)
-
->Turn on a group or two (alt.binaries.teevee is recommended).
-
->Move to the indexing script location in your terminal:
->>`cd /var/www/NNTmux/misc/update/nix/multiprocessing`
-
->Download binary headers from usenet:
->>`php binaries.php 0`
-
->When that is complete, create releases and NZB files using those headers:
->>`php releases.php`
+> We do not recommend doing manual indexing, as NNTmux is heavily using tmux for its scripts. 
+> Automatic indexing is what we recommend.
 
 ---
 
