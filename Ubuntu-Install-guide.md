@@ -644,8 +644,8 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >Start the tmux script.
 >>`php artisan tmux-ui:start`
 
-> To stop tmux and optionaly kill the session(true to kill the tmux session, false to just stop tmux scripts)
->>`php artisan tmux-ui:stop true`
+> To stop tmux and optionaly kill the session(optional --kill or shorthand -k switch to kill the tmux session)
+>>`php artisan tmux-ui:stop --kill`
 
 >You can now detach from tmux using this keyboard combo(press control and a, let go press d): `control+a d`
 
