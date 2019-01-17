@@ -568,27 +568,22 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
->**[Mandatory]** **SPHINX Search:**
+>**[Mandatory]** **Manticore Search:**
 
 ---
 
->>`sudo add-apt-repository ppa:builds/sphinxsearch-rel22`
-
->>`sudo apt-get update`
-
->>`sudo apt-get install sphinxsearch`
-
->>`sudo service sphinxsearch stop`
-
->>`sudo mv /etc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf.1`
+>>` wget https://github.com/manticoresoftware/manticoresearch/releases/download/2.7.5/manticore_2.7.5-181204-4a31c54-release-stemmer.bionic_amd64-bin.deb`
+>> `sudo dpkg -i manticore_2.7.5-181204-4a31c54-release-stemmer.bionic_amd64-bin.deb`
 
 >>`sudo cp /var/www/NNTmux/misc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf`
 
->>`sudo mkdir -p /var/lib/sphinxsearch/data/`
+>>`sudo mkdir -p /var/lib/manticore/data/`
 
->>`sudo mkdir -p /var/log/sphinxsearch/`
+>>`sudo mkdir -p /var/log/manticore/`
 
->>`sudo service sphinxsearch start`
+>>`sudo service manticore start`
+
+>>`sudo systemctl enable manticore.service`
 
 >>`mysql -u root -p`
 
