@@ -41,4 +41,4 @@ References:
 
 [Installing and running](https://docs.manticoresearch.com/latest/html/getting-started/official-packages.html#installing-and-running)
 
-[https://manticoresearch.com/2018/08/13/migrating-from-sphinx/](https://manticoresearch.com/2018/08/13/migrating-from-sphinx/ )
+[Migrating from Sphinx](https://manticoresearch.com/2018/08/13/migrating-from-sphinx/)
