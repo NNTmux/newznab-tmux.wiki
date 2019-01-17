@@ -573,6 +573,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 ---
 
 >>` wget https://github.com/manticoresoftware/manticoresearch/releases/download/2.7.5/manticore_2.7.5-181204-4a31c54-release-stemmer.bionic_amd64-bin.deb`
+
 >> `sudo dpkg -i manticore_2.7.5-181204-4a31c54-release-stemmer.bionic_amd64-bin.deb`
 
 >>`sudo cp /var/www/NNTmux/misc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf`
