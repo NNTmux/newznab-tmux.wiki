@@ -36,3 +36,9 @@ As the Manticore service uses `/var/run/manticore` to check the existence of the
 Next is to set permission on existing Sphinx folders to manticore user.
 
 At this point you can start the Manticore service with service manticore start or systemctl start manticore.
+
+References:
+
+[Installing and running](https://docs.manticoresearch.com/latest/html/getting-started/official-packages.html#installing-and-running)
+
+[https://manticoresearch.com/2018/08/13/migrating-from-sphinx/](https://manticoresearch.com/2018/08/13/migrating-from-sphinx/ )
