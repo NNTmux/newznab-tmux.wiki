@@ -13,17 +13,17 @@ When you see these, you must type them into a command line interface (terminal w
 
 ### Step 1 *Updating your operating system:*
 >Update all your sources:
->>`sudo apt-get update`
+>>`sudo apt update`
 
 ---
 
 >Upgrade your applications:
->>`sudo apt-get upgrade`
+>>`sudo apt upgrade`
 
 ---
 
 >**Optional:** Upgrade some other stuff (like the kernel).
->>`sudo apt-get dist-upgrade`
+>>`sudo apt dist-upgrade`
 
 >You must now reboot your server.
 >>`sudo reboot`
@@ -36,7 +36,7 @@ When you see these, you must type them into a command line interface (terminal w
 
 >These programs will be used later on to install additional software.
 They might already be installed on your operating system.
->>`sudo apt-get install software-properties-common python-software-properties git make`
+>>`sudo apt install software-properties-common python-software-properties git make`
 
 ---
 
@@ -49,7 +49,7 @@ They might already be installed on your operating system.
 >To add PHP 7.2 which is the current supported versions of PHP:
 >>`sudo add-apt-repository ppa:ondrej/php`
 
->>`sudo apt-get update`
+>>`sudo apt update`
 
 ---
 
@@ -59,7 +59,7 @@ They might already be installed on your operating system.
 
 > Note that some extensions might be missing here,
 
->>`sudo apt install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php7.2-intl php7.2-fpm php7.2-bcmath php-imagick`
+>>`sudo apt install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php7.2-intl php7.2-fpm php7.2-bcmath php7.2-zip php-imagick`
 
 > Do not install mcrypt as php7.2 has dropped support for that extension
 
@@ -78,7 +78,7 @@ To find out what the correct repository is for your version of Ubuntu visit: htt
 The repository below is for Ubuntu 16.04 with MariaDB 10.2
 
 >[MariaDB (we recommend this)](https://mariadb.com/kb/en/mariadb-versus-mysql-compatibility/):
->>`sudo apt-get install software-properties-common`
+>>`sudo apt install software-properties-common`
 
 >>`sudo apt-key adv --recv-keys --keyserver hkp://keyserver.ubuntu.com:80 0xF1656F24C74CD1D8`
 
@@ -86,9 +86,9 @@ The repository below is for Ubuntu 16.04 with MariaDB 10.2
 
 >>`sudo apt update`
 
->>`sudo apt-get upgrade`
+>>`sudo apt upgrade`
 
->>`sudo apt-get install mariadb-server mariadb-client libmysqlclient-dev`
+>>`sudo apt install mariadb-server mariadb-client libmysqlclient-dev`
 
 ---
 
@@ -165,10 +165,10 @@ It has been reported 127.0.0.1 does not work for the hostname.
 Only install Apache2 or Nginx, do not install both to avoid issues.
 
 >*[Apache](http://httpd.apache.org/):*
->>`sudo apt-get install apache2`
+>>`sudo apt install apache2`
 
 >You also need to install the following package:
->>`sudo apt-get install libapache2-mod-php7.2`
+>>`sudo apt install libapache2-mod-php7.2`
 
 >>`apache2 -v`
 
@@ -220,10 +220,10 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
 >**Nginx:**
 
 >(Optional) You might want to remove apache2 first:
->>`sudo apt-get remove apache2`
+>>`sudo apt remove apache2`
 
 >Install Nginx:
->>`sudo apt-get install -y nginx`
+>>`sudo apt install -y nginx`
 
 >**[Optional - Start]**  
 If you wish to install the newest stable version of Nginx, follow these steps.
@@ -235,15 +235,15 @@ If you wish to install the newest stable version of Nginx, follow these steps.
 >>`sudo add-apt-repository ppa:nginx/stable`
 
 >Update your sources:
->>`sudo apt-get update`
+>>`sudo apt update`
 
 >Install the latest version of Nginx:
->>`sudo apt-get install -y nginx`
+>>`sudo apt install -y nginx`
 
 >**[Optional - End]**
 
 >Install php fpm, which sends the PHP files to Nginx:
->>`sudo apt-get install -y php7.2-fpm`
+>>`sudo apt install -y php7.2-fpm`
 
 >Create a nginx configuration file for your NNTmux website:
 >>`sudo nano /etc/nginx/sites-available/NNTmux`
@@ -376,7 +376,7 @@ Save and exit nano.
 >*[Unrar](http://en.wikipedia.org/wiki/Unrar):*
 
 >You can install Unrar from the repositories, but it's quite old:
->> `sudo apt-get install unrar`
+>> `sudo apt install unrar`
 
 >You can also install it by downloading the newest version (recommended, as some RAR files require version 5+):
 >Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.5.0 when this guide was updated), right click it and copy the link.
@@ -400,12 +400,12 @@ Save and exit nano.
 
 On Ubuntu 16.04 you can use the following command to install all additional requirements or follow the individual installations steps below:
 
->>`sudo apt-get install p7zip-full mediainfo lame ffmpeg libav-tools`
+>>`sudo apt install p7zip-full mediainfo lame ffmpeg libav-tools`
 
 ---
 
 >*[7zip](http://www.7-zip.org/):*
->>`sudo apt-get install p7zip-full`
+>>`sudo apt install p7zip-full`
 
 ---
 
@@ -418,12 +418,12 @@ libmediainfo, libzen0 and mediainfo (CLI)
 
 >Once you have all 3 deb files, install them by typing `sudo dpkg -i` followed by the name of the file.
 >You may have to install libzen0 package first. If so do:
->>`sudo apt-get install libzen0`
+>>`sudo apt install libzen0`
 
 ---
 
 >*[Lame](http://lame.sourceforge.net/):*
->>`sudo apt-get install lame`
+>>`sudo apt install lame`
 
 ---
 
@@ -624,7 +624,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >Install tmux, tmux is similar to screen but allows to have multiple terminals visible and other features.
 
->>`sudo apt-get purge tmux`
+>>`sudo apt purge tmux`
 
 >Run the included tmux install script, it will fetch, compile and install latest tmux from their official github page
 >>`./install_tmux.sh`
@@ -681,9 +681,9 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >You can enable stats monitoring of redis server (if you use it). You need to do the following:
 
->>`sudo apt-get install redis-server php-redis`
+>>`sudo apt install redis-server php-redis`
 
->>`sudo apt-get install rubygems ruby-dev`
+>>`sudo apt install rubygems ruby-dev`
 
 >>`sudo gem install redis-stat`
 
