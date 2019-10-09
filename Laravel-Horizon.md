@@ -18,7 +18,7 @@ Supervisor is a process monitor for the Linux operating system, and will automat
 ### Configuring Supervisor
 Supervisor configuration files are typically stored in the /etc/supervisor/conf.d directory. Within this directory, you may create any number of configuration files that instruct supervisor how your processes should be monitored. For example, let's create a laravel-horizon.conf file that starts and monitors a horizon process:
 
-`[program:horizon]`
+`[program:laravel-horizon]`
 
 `process_name=%(program_name)s`
 
