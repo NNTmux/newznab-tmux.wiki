@@ -572,11 +572,11 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
->>` wget https://github.com/manticoresoftware/manticoresearch/releases/download/2.7.5/manticore_2.7.5-181204-4a31c54-release-stemmer.bionic_amd64-bin.deb`
+>>` wget https://github.com/manticoresoftware/manticoresearch/releases/download/3.2.2/manticore_3.2.2-191226-afd60463-release.bionic_amd64-bin.deb`
 
->> `sudo dpkg -i manticore_2.7.5-181204-4a31c54-release-stemmer.bionic_amd64-bin.deb`
+>> `sudo dpkg -i manticore_3.2.2-191226-afd60463-release.bionic_amd64-bin.deb`
 
->>`sudo cp /var/www/NNTmux/misc/sphinxsearch/sphinx.conf /etc/sphinxsearch/sphinx.conf`
+>>`sudo cp /var/www/NNTmux/misc/manticoresearch/manticore.conf /etc/manticoresearch/manticore.conf`
 
 >>`sudo mkdir -p /var/lib/manticore/data/`
 
@@ -597,7 +597,7 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >>`quit;`
 
 
->>`cd /var/www/NNTmux/misc/sphinxsearch/`
+>>`cd /var/www/NNTmux/misc/manticoresearch/`
 
 >>`php create_se_tables.php 0 9312`
 
