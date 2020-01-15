@@ -568,7 +568,9 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
->**[Mandatory]** **Manticore Search:**
+**[Mandatory (Manticore or Elasticsearch)]**
+
+>**Manticore Search:**
 
 ---
 
@@ -604,6 +606,24 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >>`php populate_rt_indexes.php releases_rt`
 
 >>`php populate_rt_indexes.php predb_rt`
+
+---
+
+>**Elasticsearch:**
+
+---
+
+>> Follow install instruction from here: https://tecadmin.net/setup-elasticsearch-on-ubuntu/
+
+>>`cd /var/www/NNTmux/misc/elasticsearch/`
+
+>>`php create_es_tables.php`
+
+>>`php populate_es_indexes.php releases`
+
+>>`php populate_es_indexes.php predb`
+
+>>`enable elasticsearch in your .env by setting ELASTICSEARCH_ENABLED=true`
 
 ---
 
