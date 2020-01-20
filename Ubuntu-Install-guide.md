@@ -504,11 +504,11 @@ APP_DEBUG=false
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 
-APP_DOMAIN=
+APP_URL=
 
 SESSION_DOMAIN=
 
->If command `hostname -f` reports empty hostname use above settings, if they report correct domain, you can use that for APP and SESSION domains.
+>If command `hostname -f` reports empty hostname use above settings, if they report correct domain, you can use that for APP_URL and SESSION_DOMAIN.
 
 >You should only use APP_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production and disabling debug will expose sensitive information to the internet.
 
