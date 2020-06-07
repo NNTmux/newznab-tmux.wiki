@@ -7,7 +7,7 @@ Ubuntu Web Guide.
 `this is an example`
 When you see these, you must type them into a command line interface (terminal window).
 
-> PHP 7.2 and MariaDB 10.2 are the minimum supported versions.
+> PHP 7.4 and MariaDB 10.2 are the minimum supported versions.
 
 ---
 
@@ -44,9 +44,9 @@ They might already be installed on your operating system.
 
 ---
 
->NNtmux supports PHP version 7.2 or higher, if your distro does not have 7.2+, you must add a repository.
+>NNtmux supports PHP version 7.4 or higher, if your distro does not have 7.4+, you must add a repository.
 
->To add PHP 7.2 which is the current supported versions of PHP:
+>To add PHP 7.4 which is the current supported versions of PHP:
 >>`sudo add-apt-repository ppa:ondrej/php`
 
 >>`sudo apt update`
@@ -59,9 +59,9 @@ They might already be installed on your operating system.
 
 > Note that some extensions might be missing here,
 
->>`sudo apt install php-pear php7.2 php7.2-cli php7.2-dev php7.2-common php7.2-curl php7.2-json php7.2-gd php7.2-mysql php7.2-mbstring php7.2-xml php7.2-intl php7.2-fpm php7.2-bcmath php7.2-zip php-imagick`
+>>`sudo apt install php-pear php7.4 php7.4-cli php7.4-dev php7.4-common php7.4-curl php7.4-json php7.4-gd php7.4-mysql php7.4-mbstring php7.4-xml php7.4-intl php7.4-fpm php7.4-bcmath php7.4-zip php-imagick`
 
-> Do not install mcrypt as php7.2 has dropped support for that extension
+> Do not install mcrypt as php7.2+ has dropped support for that extension
 
 ---
 
@@ -168,7 +168,7 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
 >>`sudo apt install apache2`
 
 >You also need to install the following package:
->>`sudo apt install libapache2-mod-php7.2`
+>>`sudo apt install libapache2-mod-php7.4`
 
 >>`apache2 -v`
 
@@ -243,7 +243,7 @@ If you wish to install the newest stable version of Nginx, follow these steps.
 >**[Optional - End]**
 
 >Install php fpm, which sends the PHP files to Nginx:
->>`sudo apt install -y php7.2-fpm`
+>>`sudo apt install -y php7.4-fpm`
 
 >Create a nginx configuration file for your NNTmux website:
 >>`sudo nano /etc/nginx/sites-available/NNTmux`
@@ -287,7 +287,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
             # Uncomment the following line and comment the .sock line if you want to use TCP.
             #fastcgi_pass 127.0.0.1:9000;
-            fastcgi_pass unix:/var/run/php7.2-fpm.sock;
+            fastcgi_pass unix:/var/run/php7.4-fpm.sock;
 
             # The next two lines should go in your fastcgi_params
             fastcgi_index index.php;
@@ -299,7 +299,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
 >If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit www.conf to listen on it instead of sockets:
 >>`sudo nano /etc/php/version.number/fpm/pool.d/www.conf`
-Change `listen = /var/run/php7.2-fpm.sock` to `listen = 127.0.0.1:9000`
+Change `listen = /var/run/php7.4-fpm.sock` to `listen = 127.0.0.1:9000`
 Save and exit nano.
 
 >Create a log folder if it does not exist:
@@ -313,10 +313,10 @@ Save and exit nano.
 >Make NNTmux the default Nginx site:
 >>`sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux`
 
->Restart Nginx and php7.2-fpm:
+>Restart Nginx and php7.4-fpm:
 >>`sudo service nginx restart`
 
->>`sudo service php7.2-fpm restart` or `sudo /etc/init.d/php7.2-fpm restart`
+>>`sudo service php7.4-fpm restart` or `sudo /etc/init.d/php7.4-fpm restart`
 
 ---
 ### Step 7.1 *Add your user to the www-data group*
@@ -332,8 +332,8 @@ Save and exit nano.
 
 ---
 
->Open php.ini for the CLI SAPI (/etc/php/7.2/cli/php.ini):
->>`sudo nano /etc/php/7.2/cli/php.ini`
+>Open php.ini for the CLI SAPI (/etc/php/7.4/cli/php.ini):
+>>`sudo nano /etc/php/7.4/cli/php.ini`
 
 >Change the following settings:
 >>`max_execution_time = 120`
@@ -354,18 +354,18 @@ Save and exit nano.
 
 >Close and save this file.
 
->Open the Web SAPI php.ini (for PHP7 /etc/php/7.2/).
+>Open the Web SAPI php.ini (for PHP7 /etc/php/7.4/).
 
->If you have installed Apache2: `sudo nano /etc/php/7.2/apache2/php.ini`
+>If you have installed Apache2: `sudo nano /etc/php/7.4/apache2/php.ini`
 
->If you have installed Nginx:   `sudo nano /etc/php/7.2/fpm/php.ini`
+>If you have installed Nginx:   `sudo nano /etc/php/7.4/fpm/php.ini`
 
 >Change the settings using the same settings as the CLI SAPI.
 
 >Restart Apache2 or PHP-FPM (if you use nginx for example):
 >>`sudo service apache2 restart`
 
->>`sudo service php7.2-fpm restart`
+>>`sudo service php7.4-fpm restart`
 
 ---
 
@@ -445,7 +445,7 @@ https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
 >Switch to the system's www location.
 >>`cd /var/www/`
 
->>This folder should have been created when apache2 was installed (by php7.2 dependencies). If, for whatever reason, it did not do:
+>>This folder should have been created when apache2 was installed (by php7.4 dependencies). If, for whatever reason, it did not do:
 >>>`mkdir -p /var/www`
 
 >>>`sudo chown www-data:www-data /var/www`
