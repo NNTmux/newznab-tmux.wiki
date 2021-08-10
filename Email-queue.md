@@ -7,7 +7,7 @@ What we suggest is to use **supervisor**.
 
 ## Installing and configuring supervisor 
 
-This is taken from laravel docs, https://laravel.com/docs/5.7/queues#supervisor-configuration and addapted for our use case.
+This is taken from laravel docs, https://laravel.com/docs/8.x/queues#supervisor-configuration and addapted for our use case.
 
 ### Installing Supervisor
 Supervisor is a process monitor for the Linux operating system, and will automatically restart your queue:work process if it fails. To install Supervisor on Ubuntu, you may use the following command:
