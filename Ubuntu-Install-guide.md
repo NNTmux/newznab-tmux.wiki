@@ -46,7 +46,7 @@ They might already be installed on your operating system.
 
 >NNtmux supports PHP version 7.4 or higher, if your distro does not have 7.4+, you must add a repository.
 
->To add PHP 7.4 which is the current supported versions of PHP:
+>To add PHP 8.1 which is the current supported versions of PHP:
 >>`sudo add-apt-repository ppa:ondrej/php`
 
 >>`sudo apt update`
@@ -59,9 +59,7 @@ They might already be installed on your operating system.
 
 > Note that some extensions might be missing here,
 
->>`sudo apt install php-pear php7.4 php7.4-cli php7.4-dev php7.4-common php7.4-curl php7.4-json php7.4-gd php7.4-mysql php7.4-mbstring php7.4-xml php7.4-intl php7.4-fpm php7.4-bcmath php7.4-zip php-imagick`
-
-> Do not install mcrypt as php7.2+ has dropped support for that extension
+>>`sudo apt install php-pear php8.1 php8.1-cli php8.1-dev php8.1-common php8.1-curl php8.1-json php8.1-gd php8.1-mysql php8.1-mbstring php8.1-xml php8.1-intl php8.1-fpm php8.1-bcmath php8.1-zip php-imagick`
 
 ---
 
@@ -73,23 +71,8 @@ They might already be installed on your operating system.
 you will need to do some research to figure out which is the best for you.
 We recommend MariaDB for most people.
 
-To find out what the correct repository is for your version of Ubuntu visit: https://downloads.mariadb.org/mariadb/repositories
-
-The repository below is for Ubuntu 16.04 with MariaDB 10.2
-
->[MariaDB (we recommend this)](https://mariadb.com/kb/en/mariadb-versus-mysql-compatibility/):
->>`sudo apt install software-properties-common`
-
->>`sudo apt-key adv --recv-keys --keyserver hkp://keyserver.ubuntu.com:80 0xF1656F24C74CD1D8`
-
->>`sudo add-apt-repository 'deb [arch=amd64,i386,ppc64el] http://www.ftp.saix.net/DB/mariadb/repo/10.2/ubuntu xenial main'`
-
->>`sudo apt update`
-
->>`sudo apt upgrade`
-
->>`sudo apt install mariadb-server mariadb-client libmysqlclient-dev`
-
+To find out what the correct repository is for your version of Ubuntu visit: https://mariadb.org/download/?t=repo-config
+And follow instructions on that page
 ---
 
 ### Step 6 *Configuring MySQL:*
@@ -108,19 +91,10 @@ The repository below is for Ubuntu 16.04 with MariaDB 10.2
 
 >Add (or change them if they already exist ; they go under the [innodb] section) the following:
 
->>`innodb_file_format = BARRACUDA`
-
->>`innodb_large_prefix = 1`
-
->>`innodb_file_per_table = 1`
-
 >>`innodb_buffer_pool_size = 256M`
 
->If you are using MariaDB 10.3, ommit innodb_file_format = BARRACUDA and innodb_large_prefix = 1 from my.cnf as they are deprecated in 10.3 version.
 
 >Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.
-
->You must convert your database to InnoDB.
 
 >You will be required to change the innodb_buffer_pool_size as your database grows a good starting point is 256M. You can run php show_table_sizes.php 0 from /var/www/NNTmux/misc/testing/DB to see the recommended innodb_buffer_pool_size.
 
@@ -168,7 +142,7 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
 >>`sudo apt install apache2`
 
 >You also need to install the following package:
->>`sudo apt install libapache2-mod-php7.4`
+>>`sudo apt install libapache2-mod-php8.1`
 
 >>`apache2 -v`
 
@@ -243,7 +217,7 @@ If you wish to install the newest stable version of Nginx, follow these steps.
 >**[Optional - End]**
 
 >Install php fpm, which sends the PHP files to Nginx:
->>`sudo apt install -y php7.4-fpm`
+>>`sudo apt install -y php8.1-fpm`
 
 >Create a nginx configuration file for your NNTmux website:
 >>`sudo nano /etc/nginx/sites-available/NNTmux`
@@ -279,7 +253,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
         location ^~ /covers/ {
             # This is where the NNTmux covers folder should be in.
-            root /var/www/NNTmux/resources;
+            root /var/www/NNTmux/storage;
         }
 
         location ~ \.php$ {
@@ -287,7 +261,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
             # Uncomment the following line and comment the .sock line if you want to use TCP.
             #fastcgi_pass 127.0.0.1:9000;
-            fastcgi_pass unix:/var/run/php7.4-fpm.sock;
+            fastcgi_pass unix:/var/run/php8.1-fpm.sock;
 
             # The next two lines should go in your fastcgi_params
             fastcgi_index index.php;
@@ -299,7 +273,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
 >If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit www.conf to listen on it instead of sockets:
 >>`sudo nano /etc/php/version.number/fpm/pool.d/www.conf`
-Change `listen = /var/run/php7.4-fpm.sock` to `listen = 127.0.0.1:9000`
+Change `listen = /var/run/php8.1-fpm.sock` to `listen = 127.0.0.1:9000`
 Save and exit nano.
 
 >Create a log folder if it does not exist:
@@ -313,10 +287,10 @@ Save and exit nano.
 >Make NNTmux the default Nginx site:
 >>`sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux`
 
->Restart Nginx and php7.4-fpm:
+>Restart Nginx and php8.1-fpm:
 >>`sudo service nginx restart`
 
->>`sudo service php7.4-fpm restart` or `sudo /etc/init.d/php7.4-fpm restart`
+>>`sudo service php8.1-fpm restart` or `sudo /etc/init.d/php8.1-fpm restart`
 
 ---
 ### Step 7.1 *Add your user to the www-data group*
@@ -354,18 +328,18 @@ Save and exit nano.
 
 >Close and save this file.
 
->Open the Web SAPI php.ini (for PHP7 /etc/php/7.4/).
+>Open the Web SAPI php.ini (for PHP8 /etc/php/8.1/).
 
->If you have installed Apache2: `sudo nano /etc/php/7.4/apache2/php.ini`
+>If you have installed Apache2: `sudo nano /etc/php/8.1/apache2/php.ini`
 
->If you have installed Nginx:   `sudo nano /etc/php/7.4/fpm/php.ini`
+>If you have installed Nginx:   `sudo nano /etc/php/8.1/fpm/php.ini`
 
 >Change the settings using the same settings as the CLI SAPI.
 
 >Restart Apache2 or PHP-FPM (if you use nginx for example):
 >>`sudo service apache2 restart`
 
->>`sudo service php7.4-fpm restart`
+>>`sudo service php8.1-fpm restart`
 
 ---
 
@@ -398,7 +372,7 @@ Save and exit nano.
 
 ---
 
-On Ubuntu 16.04 you can use the following command to install all additional requirements or follow the individual installations steps below:
+On Ubuntu you can use the following command to install all additional requirements or follow the individual installations steps below:
 
 >>`sudo apt install p7zip-full mediainfo lame ffmpeg libav-tools`
 
@@ -514,8 +488,6 @@ SESSION_DOMAIN=
 
 ---
 
->For faster installs with composer, we suggest installing hirak/prestissimo, which can speed up installing of required components from minutes to seconds:
-
 >>`composer global require hirak/prestissimo`
 
 >Install NNTmux additional components by issuing the following command:
@@ -574,9 +546,9 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
->>` wget https://github.com/manticoresoftware/manticoresearch/releases/download/3.2.2/manticore_3.2.2-191226-afd60463-release.bionic_amd64-bin.deb`
+Follow instructions on this page:
 
->> `sudo dpkg -i manticore_3.2.2-191226-afd60463-release.bionic_amd64-bin.deb`
+> https://manticoresearch.com/install/
 
 >>`sudo cp /var/www/NNTmux/misc/manticoresearch/manticore.conf /etc/manticoresearch/manticore.conf`
 
@@ -588,24 +560,10 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >>`sudo systemctl enable manticore.service`
 
->>`mysql -u root -p`
 
->>`show engines;`
+>>`php artisan nntmux:populate --manticore --releases`
 
->If there is no mention of sphinx, you need to perform a one time install of the plugin by simply typing:
-
->>`INSTALL SONAME 'ha_sphinx';`
-
->>`quit;`
-
-
->>`cd /var/www/NNTmux/misc/manticoresearch/`
-
->>`php create_se_tables.php 0 9312`
-
->>`php populate_rt_indexes.php releases_rt`
-
->>`php populate_rt_indexes.php predb_rt`
+>>`php artisan nntmux:populate --manticore --predb`
 
 ---
 
@@ -615,13 +573,11 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 >> Follow install instruction from here: https://tecadmin.net/setup-elasticsearch-on-ubuntu/
 
->>`cd /var/www/NNTmux/misc/elasticsearch/`
+>`php artisan nntmux:create-es-indexes`
 
->>`php create_es_tables.php`
+>`php artisan nntmux:populate --elastic --releases`
 
->>`php populate_es_indexes.php releases`
-
->>`php populate_es_indexes.php predb`
+>>`php artisan nntmux:populate --elastic --predb`
 
 >>`enable elasticsearch in your .env by setting ELASTICSEARCH_ENABLED=true`
 
@@ -688,12 +644,6 @@ NNTmux sites and are throttled so you will get almost no results from those.
 >Update at least IRC_USERNAME with a nickname to be used on the IRC channel
 
 >Make sure you set "Scrape Irc Channels" to yes within the TMUX Admin settings 
-
----
-
->**Comment sharing:**
-
->It is possible to share comments between NNTmux and newznab sites.
 
 ---
 
