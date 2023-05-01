@@ -545,24 +545,30 @@ NNTmux sites and are throttled so you will get almost no results from those.
 
 ---
 
-Follow instructions on this page:
+This section explains how to install and configure Manticore Search, a full-text search engine that NNTmux uses to index and search releases and predb data. You need to follow these steps:
 
-> https://manticoresearch.com/install/
+- Go to the Manticore Search website and follow the instructions for your operating system to add their repository and install the package: https://manticoresearch.com/install/
+- Copy the Manticore configuration file from the NNTmux folder to the Manticore folder. This file contains the settings for connecting to your database and creating the indexes:
 
->>`sudo cp /var/www/NNTmux/misc/manticoresearch/manticore.conf /etc/manticoresearch/manticore.conf`
+`sudo cp /var/www/NNTmux/misc/manticoresearch/manticore.conf /etc/manticoresearch/manticore.conf`
 
->>`sudo mkdir -p /var/lib/manticore/data/`
+- Create two folders for storing the Manticore data and logs. You can change the locations in the manticore.conf file if you want:
 
->>`sudo mkdir -p /var/log/manticore/`
+`sudo mkdir -p /var/lib/manticore/data/`
 
->>`sudo service manticore start`
+`sudo mkdir -p /var/log/manticore/`
 
->>`sudo systemctl enable manticore.service`
+- Start the Manticore service and enable it to run on boot:
 
+`sudo service manticore start`
 
->>`php artisan nntmux:populate --manticore --releases`
+`sudo systemctl enable manticore.service`
 
->>`php artisan nntmux:populate --manticore --predb`
+- Run two commands to populate the Manticore indexes with the releases and predb data from your database. This might take some time depending on how much data you have:
+
+`php artisan nntmux:populate --manticore --releases`
+
+`php artisan nntmux:populate --manticore --predb`
 
 ---
 
