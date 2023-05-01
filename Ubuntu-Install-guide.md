@@ -528,9 +528,8 @@ Folders must be owned by www-data group (`sudo chown -R youruser:www-data + fold
 
 >>>`IpAddressOfYourServer   <server_name_used_in_configuration>`
 
->Next, head to the edit site section,
-turn on header compression if your server supports it,
-put in paths to optional software, like unrar/ffmpeg/etc..
+>Next, click on the "Edit Site>Edit Site" menu in the sidebar,
+scroll down to "Use Compressed Headers" and set to "Yes", if your server supports it. Then scroll up to find the "3rd Party Application Paths" section and fill out the paths to the optional software like unrar/ffmpeg/etc..
 
 >To figure out the path to the optional software, type `which` followed by the name of the program.
 Example: `which unrar`
