@@ -7,7 +7,7 @@ Ubuntu Web Guide.
 `this is an example`
 When you see these, you must type them into a command line interface (terminal window).
 
-> PHP 7.4 and MariaDB 10.2 are the minimum supported versions.
+> PHP 8.2 and MariaDB 10.2 are the minimum supported versions.
 
 ---
 
@@ -44,9 +44,9 @@ They might already be installed on your operating system.
 
 ---
 
->NNtmux supports PHP version 7.4 or higher, if your distro does not have 7.4+, you must add a repository.
+>NNtmux supports PHP version 8.2 or higher, if your distro does not have 8.2+, you must add a repository.
 
->To add PHP 8.1 which is the current supported versions of PHP:
+>To add PHP 8.2 which is the current supported versions of PHP:
 >>`sudo add-apt-repository ppa:ondrej/php`
 
 >>`sudo apt update`
@@ -59,7 +59,7 @@ They might already be installed on your operating system.
 
 > Note that some extensions might be missing here,
 
->>`sudo apt install php-pear php8.1 php8.1-cli php8.1-dev php8.1-common php8.1-curl php8.1-json php8.1-gd php8.1-mysql php8.1-mbstring php8.1-xml php8.1-intl php8.1-fpm php8.1-bcmath php8.1-zip php-imagick`
+>>`sudo apt install php-pear php8.2 php8.2-cli php8.2-dev php8.2-common php8.2-curl php8.2-json php8.2-gd php8.2-mysql php8.2-mbstring php8.2-xml php8.2-intl php8.2-fpm php8.2-bcmath php8.2-zip php-imagick`
 
 ---
 
@@ -306,8 +306,8 @@ Save and exit nano.
 
 ---
 
->Open php.ini for the CLI SAPI (/etc/php/7.4/cli/php.ini):
->>`sudo nano /etc/php/7.4/cli/php.ini`
+>Open php.ini for the CLI SAPI (/etc/php/8.2/cli/php.ini):
+>>`sudo nano /etc/php/8.2/cli/php.ini`
 
 >Change the following settings:
 >>`max_execution_time = 120`
@@ -419,7 +419,7 @@ https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
 >Switch to the system's www location.
 >>`cd /var/www/`
 
->>This folder should have been created when apache2 was installed (by php7.4 dependencies). If, for whatever reason, it did not do:
+>>This folder should have been created when apache2 was installed (by php8.2 dependencies). If, for whatever reason, it did not do:
 >>>`mkdir -p /var/www`
 
 >>>`sudo chown www-data:www-data /var/www`
