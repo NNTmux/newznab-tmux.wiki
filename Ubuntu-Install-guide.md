@@ -7,7 +7,7 @@ Ubuntu Web Guide.
 `this is an example`
 When you see these, you must type them into a command line interface (terminal window).
 
-> PHP 8.2 and MariaDB 10.2 are the minimum supported versions.
+> PHP 8.2 and MariaDB 10.5 are the minimum supported versions.
 
 ---
 
