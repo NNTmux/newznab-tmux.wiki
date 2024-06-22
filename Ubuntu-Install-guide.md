@@ -488,8 +488,6 @@ SESSION_DOMAIN=
 
 ---
 
->>`composer global require hirak/prestissimo`
-
 >Install NNTmux additional components by issuing the following command:
 
 >>`composer install`
