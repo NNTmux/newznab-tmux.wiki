@@ -36,7 +36,7 @@ When you see these, you must type them into a command line interface (terminal w
 
 >These programs will be used later on to install additional software.
 They might already be installed on your operating system.
->>`sudo apt install software-properties-common python-software-properties git make`
+>>`sudo apt install software-properties-common git make`
 
 ---
 
