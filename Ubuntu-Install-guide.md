@@ -59,7 +59,7 @@ They might already be installed on your operating system.
 
 > Note that some extensions might be missing here,
 
->>`sudo apt install php-pear php8.2 php8.2-cli php8.2-dev php8.2-common php8.2-curl php8.2-json php8.2-gd php8.2-mysql php8.2-mbstring php8.2-xml php8.2-intl php8.2-fpm php8.2-bcmath php8.2-zip php-imagick`
+>>`sudo apt install php-pear php8.2 php8.2-cli php8.2-dev php8.2-common php8.2-curl php8.2-gd php8.2-mysql php8.2-mbstring php8.2-xml php8.2-intl php8.2-fpm php8.2-bcmath php8.2-zip php-imagick php8.2-redis php8.2-mbstring redis-server`
 
 ---
 
@@ -142,7 +142,7 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
 >>`sudo apt install apache2`
 
 >You also need to install the following package:
->>`sudo apt install libapache2-mod-php8.1`
+>>`sudo apt install libapache2-mod-php8.2`
 
 >>`apache2 -v`
 
@@ -217,7 +217,7 @@ If you wish to install the newest stable version of Nginx, follow these steps.
 >**[Optional - End]**
 
 >Install php fpm, which sends the PHP files to Nginx:
->>`sudo apt install -y php8.1-fpm`
+>>`sudo apt install -y php8.2-fpm`
 
 >Create a nginx configuration file for your NNTmux website:
 >>`sudo nano /etc/nginx/sites-available/NNTmux`
@@ -273,7 +273,7 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
 
 >If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit www.conf to listen on it instead of sockets:
 >>`sudo nano /etc/php/version.number/fpm/pool.d/www.conf`
-Change `listen = /var/run/php8.1-fpm.sock` to `listen = 127.0.0.1:9000`
+Change `listen = /var/run/php8.2-fpm.sock` to `listen = 127.0.0.1:9000`
 Save and exit nano.
 
 >Create a log folder if it does not exist:
@@ -287,10 +287,10 @@ Save and exit nano.
 >Make NNTmux the default Nginx site:
 >>`sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux`
 
->Restart Nginx and php8.1-fpm:
+>Restart Nginx and php8.2-fpm:
 >>`sudo service nginx restart`
 
->>`sudo service php8.1-fpm restart` or `sudo /etc/init.d/php8.1-fpm restart`
+>>`sudo service php8.2-fpm restart` or `sudo /etc/init.d/php8.2-fpm restart`
 
 ---
 ### Step 7.1 *Add your user to the www-data group*
@@ -328,18 +328,18 @@ Save and exit nano.
 
 >Close and save this file.
 
->Open the Web SAPI php.ini (for PHP8 /etc/php/8.1/).
+>Open the Web SAPI php.ini (for PHP8 /etc/php/8.2/).
 
->If you have installed Apache2: `sudo nano /etc/php/8.1/apache2/php.ini`
+>If you have installed Apache2: `sudo nano /etc/php/8.2/apache2/php.ini`
 
->If you have installed Nginx:   `sudo nano /etc/php/8.1/fpm/php.ini`
+>If you have installed Nginx:   `sudo nano /etc/php/8.2/fpm/php.ini`
 
 >Change the settings using the same settings as the CLI SAPI.
 
 >Restart Apache2 or PHP-FPM (if you use nginx for example):
 >>`sudo service apache2 restart`
 
->>`sudo service php8.1-fpm restart`
+>>`sudo service php8.2-fpm restart`
 
 ---
 
@@ -353,12 +353,12 @@ Save and exit nano.
 >> `sudo apt install unrar`
 
 >You can also install it by downloading the newest version (recommended, as some RAR files require version 5+):
->Go to http://www.rarlab.com/download.htm, look for the newest unrar version (5.5.0 when this guide was updated), right click it and copy the link.
+>Go to http://www.rarlab.com/download.htm, look for the newest unrar version (7.01 when this guide was updated), right click it and copy the link.
 >Replace the link below with the one you copied:
 
 >>`mkdir -p ~/new_unrar && cd ~/new_unrar`
 
->>`wget http://www.rarlab.com/rar/rarlinux-x64-5.2.1.tar.gz`
+>>`wget https://www.rarlab.com/rar/rarlinux-x64-701.tar.gz`
 
 >>`tar -xzf rarlinux*.tar.gz`
 
@@ -374,7 +374,7 @@ Save and exit nano.
 
 On Ubuntu you can use the following command to install all additional requirements or follow the individual installations steps below:
 
->>`sudo apt install p7zip-full mediainfo lame ffmpeg libav-tools`
+>>`sudo apt install p7zip-full mediainfo lame ffmpeg`
 
 ---
 
