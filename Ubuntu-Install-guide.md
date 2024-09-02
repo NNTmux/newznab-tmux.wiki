@@ -1,160 +1,146 @@
-Ubuntu Web Guide.
-============
->This guide was designed for Ubuntu 20.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function. This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise dkpg-iis required.
+# Ubuntu Install guide
 
-### Notes:
->In this guide you will see commands within grey rectangles, example:
-`this is an example`
-When you see these, you must type them into a command line interface (terminal window).
+_This guide was designed for Ubuntu 20.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function.  
+This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise is required._
 
-> PHP 8.2 and MariaDB 10.5 are the minimum supported versions.
+Notes: In this guide you will see commands within grey rectangles. When you see these, you must type them into a command line interface (terminal window). Example:
+```
+this is an example
+```
 
----
-
-### Step 1 *Updating your operating system:*
->Update all your sources:
->>`sudo apt update`
+**PHP 8.2** and **MariaDB 10.5** are the minimum supported versions.
 
 ---
 
->Upgrade your applications:
->>`sudo apt upgrade`
+## Step 1: Updating your operating system
 
----
+Update all your sources, upgrade your applications, reboot the server
+```
+sudo apt update
+sudo apt upgrade
+sudo apt dist-upgrade
+reboot
+```
 
->**Optional:** Upgrade some other stuff (like the kernel).
->>`sudo apt dist-upgrade`
+## Step 2: Installing pre-requisite software
 
->You must now reboot your server.
->>`sudo reboot`
 
----
 
-### Step 2 *Installing pre-requisite software:*
-
----
-
->These programs will be used later on to install additional software.
+These programs will be used later on to install additional software.
 They might already be installed on your operating system.
->>`sudo apt install software-properties-common git make`
+```
+sudo apt install software-properties-common git make`
+```
 
----
+## Step 3: Adding a repository for the minimum supported PHP version
 
-### Step 3 *Adding a repository for the minimum supported PHP version:*
-
----
-
->NNtmux supports PHP version 8.2 or higher, if your distro does not have 8.2+, you must add a repository.
-
->To add PHP 8.2 which is the current supported versions of PHP:
->>`sudo add-apt-repository ppa:ondrej/php`
-
->>`sudo apt update`
-
----
-
-### Step 4 *Installing PHP and the required extensions:*
-
----
-
-> Note that some extensions might be missing here,
-
->>`sudo apt install php-pear php8.2 php8.2-cli php8.2-dev php8.2-common php8.2-curl php8.2-gd php8.2-mysql php8.2-mbstring php8.2-xml php8.2-intl php8.2-fpm php8.2-bcmath php8.2-zip php-imagick php8.2-redis redis-server`
-
----
-
-### Step 5 *Installing a MySQL server and client:*
-
----
-
->You have multiple choices when it comes to a MySQL server and client,
-you will need to do some research to figure out which is the best for you.
-We recommend MariaDB for most people.
-
-To find out what the correct repository is for your version of Ubuntu visit: https://mariadb.org/download/?t=repo-config
-And follow instructions on that page
----
-
-### Step 6 *Configuring MySQL:*
-
----
-
->Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
->>`sudo nano /etc/mysql/my.cnf`
-
->Add (or change them if they already exist ; they go under the [mysqld] section) the following:
->>`max_allowed_packet = 16M`
-
->>`group_concat_max_len = 8192`
-
->>`max_connections = 200`
-
->Add (or change them if they already exist ; they go under the [innodb] section) the following:
-
->>`innodb_buffer_pool_size = 256M`
+_NNtmux supports PHP version 8.2 or higher, if your distro does not have 8.2+, you must add a repository._
 
 
->Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.
+```
+sudo add-apt-repository ppa:ondrej/php
+```
 
->You will be required to change the innodb_buffer_pool_size as your database grows a good starting point is 256M. You can run php show_table_sizes.php 0 from /var/www/NNTmux/misc/testing/DB to see the recommended innodb_buffer_pool_size.
+## Step 4: Installing PHP and the required extensions
 
->>`sudo service mysql restart`
+```
+sudo apt install php-pear php8.2 php8.2-cli php8.2-dev php8.2-common php8.2-curl php8.2-gd php8.2-mysql php8.2-mbstring php8.2-xml php8.2-intl php8.2-fpm php8.2-bcmath php8.2-zip php-imagick php8.2-redis redis-server
+```
 
----
+## Step 5: Installing a MySQL server and client
 
->**[Mandatory]** Create a MySQL user.
+_You have multiple choices when it comes to a MySQL server and client,_
+_you will need to do some research to figure out which is the best for you._
+_We recommend MariaDB for most people._
 
->Never use the root user for your scripts.
+_To find out what the correct repository is for your version of Ubuntu visit: https://mariadb.org/download/?t=repo-config_
+_And follow instructions on that page_
 
->Log in to MySQL with the root user
+## Step 6: Configuring MySQL
 
->>`sudo mysql -u root -p`
+- Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
 
->nntmux is the databasename, you can change this if you want. 
+```
+sudo nano /etc/mysql/my.cnf`
+```
 
->>`CREATE DATABASE nntmux;`
+- Add (or change them if they already exist ; they go under the [mysqld] section) the following:
+
+```
+[mysqld]
+max_allowed_packet = 16M
+group_concat_max_len = 8192
+max_connections = 200
+```
+
+- Add (or change them if they already exist ; they go under the [innodb] section) the following:
+
+```
+[innodb]
+innodb_buffer_pool_size = 256M
+```
+
+Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.  
+You can run `php show_table_sizes.php 0` from _/var/www/NNTmux/misc/testing/DB_ to see the recommended `innodb_buffer_pool_size`.
+
+```
+sudo service mysql restart
+```
+
+### Create a MySQL user.
+
+Never use the root user for your scripts.
+Log in to MySQL with the root user
+```
+sudo mysql -u root -p
+```
+
+nntmux is the databasename, you can change this if you want. 
+
+```
+CREATE DATABASE nntmux;
+```
  
->Change YourMySQLServerHostName to the hostname of the server.  
-If your MySQL server is local, use localhost. If remote, try the domain name or IP address.
-It has been reported 127.0.0.1 does not work for the hostname.  
->Change YourMySQLUsername for the username you will use to connect to MySQL in NNTmux.  
->Do not remove the quotes on the name / hostname / password.
+Change YourMySQLServerHostName to the hostname of the server.  
+- If your MySQL server is local, use **localhost**.
+- If remote, try the domain name or IP address.  
 
->>`GRANT ALL ON nntmux.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' IDENTIFIED BY 'SomePassword';`
+Change YourMySQLUsername for the username you will use to connect to MySQL in NNTmux.  
+**Do not remove the quotes** on the name / hostname / password.
 
->> `GRANT ALL PRIVILEGES ON *.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' WITH GRANT OPTION;`
+```
+GRANT ALL ON nntmux.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' IDENTIFIED BY 'SomePassword';
+GRANT ALL PRIVILEGES ON *.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' WITH GRANT OPTION;
+flush privileges;```
+```
 
->> `flush privileges;`
+Exit MySQL
+```
+quit;
+```
 
->Exit MySQL:
->>`quit;`
 
----
+## Step 7: Installing and configuring a web server
 
-### Step 7 *Installing and configuring a web server:*
+You have many options. We will however show you 2 options, Apache2 or Nginx.  
+Only install Apache2 or Nginx, **do not install both** to avoid issues.
 
----
+### [Apache](http://httpd.apache.org/)
 
->You have many options. We will however show you 2 options, Apache2 or Nginx.
-Only install Apache2 or Nginx, do not install both to avoid issues.
+```
+sudo apt install apache2
+sudo apt install libapache2-mod-php8.2
+apache2 -v
+```
 
->*[Apache](http://httpd.apache.org/):*
->>`sudo apt install apache2`
+#### Apache 2.4
 
->You also need to install the following package:
->>`sudo apt install libapache2-mod-php8.2`
-
->>`apache2 -v`
-
----
-
->**Apache 2.4**:
-
->Create a site configuration file:
->>`sudo nano /etc/apache2/sites-available/NNTmux.conf`
-
->Paste the following into it (changing your paths as required):
-
+Create a site configuration file:
+```
+sudo nano /etc/apache2/sites-available/NNTmux.conf
+```
+Paste the following into it (changing your paths as required):
+```
     <VirtualHost *:80>
         ServerAdmin webmaster@localhost
         ServerName localhost
@@ -169,64 +155,55 @@ Only install Apache2 or Nginx, do not install both to avoid issues.
         </Directory>
         Alias /covers /var/www/NNTmux/resources/covers
     </VirtualHost>
+```
 
->Save and exit nano.
+Edit apache to allow overrides in the /var/www folder (or the folder you will put NNTmux into):
+```
+sudo nano /etc/apache2/apache2.conf
+```
 
->Edit apache to allow overrides in the /var/www folder (or the folder you will put NNTmux into):
->>`sudo nano /etc/apache2/apache2.conf`
+Under `<Directory /var/www/>`, change `AllowOverride None` to `AllowOverride All`
+Disable the default site, enable NNTmux, enable rewrite, restart apache:
+```
+sudo a2dissite 000-default
+sudo a2ensite NNTmux.conf
+sudo a2enmod rewrite
+sudo service apache2 restart
+```
+### Nginx
 
->Under `<Directory /var/www/>`, change `AllowOverride None` to `AllowOverride All`
+(Optional) You might want to remove apache2 first:
+```
+sudo apt remove apache2
+```
+Install Nginx:
 
->Save and exit nano.
+```
+sudo apt install -y nginx
+```
 
->Disable the default site, enable NNTmux, enable rewrite, restart apache:
+_If you wish to install the newest stable version of Nginx_
+```
+sudo add-apt-repository ppa:nginx/stable
+sudo apt install -y nginx
+```
 
->>`sudo a2dissite 000-default`
+Install php fpm, which sends the PHP files to Nginx:
+```
+sudo apt install -y php8.2-fpm
+```
 
->>`sudo a2ensite NNTmux.conf`
+Create a nginx configuration file for your NNTmux website
+```
+sudo nano /etc/nginx/sites-available/NNTmux
+```
 
->>`sudo a2enmod rewrite`
-
->>`sudo service apache2 restart`
-
----
-
->**Nginx:**
-
->(Optional) You might want to remove apache2 first:
->>`sudo apt remove apache2`
-
->Install Nginx:
->>`sudo apt install -y nginx`
-
->**[Optional - Start]**  
-If you wish to install the newest stable version of Nginx, follow these steps.
-
->You can check if your current version is outdated compared to the [Nginx downloads page](http://nginx.org/en/download.html) by typing this command:
->>nginx -v
-
->Add the Nginx PPA:
->>`sudo add-apt-repository ppa:nginx/stable`
-
->Update your sources:
->>`sudo apt update`
-
->Install the latest version of Nginx:
->>`sudo apt install -y nginx`
-
->**[Optional - End]**
-
->Install php fpm, which sends the PHP files to Nginx:
->>`sudo apt install -y php8.2-fpm`
-
->Create a nginx configuration file for your NNTmux website:
->>`sudo nano /etc/nginx/sites-available/NNTmux`
-
->Paste the following into the file, change the settings as needed:
+Paste the following into the file, change the settings as needed:
 The server_name must be changed if you want to use a different hostname than localhost.
-  Example: "server_name localhost 192.168.1.29 mydomain.com;" would work on all those 3.
-The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster however.
+Example: `server_name localhost 192.168.1.29 mydomain.com;` would work on all those 3.
+The _fastcgi_pass_ can be changed to TCP by uncommenting it, sockets are faster however.
 
+```
     server {
         # Change these settings to match your machine.
         listen 80 default_server;
@@ -268,46 +245,51 @@ The fastcgi_pass can be changed to TCP by uncommenting it, sockets are faster ho
             fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         }
     }
+```
 
->Save and exit nano.
-
->If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit www.conf to listen on it instead of sockets:
->>`sudo nano /etc/php/version.number/fpm/pool.d/www.conf`
+If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit `www.conf` to listen on it instead of sockets:
+```
+sudo nano /etc/php/version.number/fpm/pool.d/www.conf
+```
 Change `listen = /var/run/php8.2-fpm.sock` to `listen = 127.0.0.1:9000`
-Save and exit nano.
 
->Create a log folder if it does not exist:
->>`sudo mkdir -p /var/log/nginx`
+Create a log folder if it does not exist:
+```
+sudo mkdir -p /var/log/nginx`
+sudo chmod 755 /var/log/nginx`
+```
 
->>`sudo chmod 755 /var/log/nginx`
+Delete the default Nginx site and Make NNTmux the default Nginx site
+```
+sudo unlink /etc/nginx/sites-enabled/default
+sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux
+```
 
->Delete the default Nginx site:
->>`sudo unlink /etc/nginx/sites-enabled/default`
+Restart Nginx and php8.2-fpm:
+```
+sudo service nginx restart
+sudo service php8.2-fpm restart
+```
 
->Make NNTmux the default Nginx site:
->>`sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux`
+#### Step 7.1: Add your user to the www-data group
 
->Restart Nginx and php8.2-fpm:
->>`sudo service nginx restart`
+Regardless of which web server you use, you should add your user to the www-data group so that you may create/edit files belonging to the group. Replace $USER for your username, if you will not use the current user for nntmux.
+```
+sudo usermod -a -G www-data $USER
+```
 
->>`sudo service php8.2-fpm restart` or `sudo /etc/init.d/php8.2-fpm restart`
+This requires you to log back in before it takes effect, so reboot:
+```
+sudo reboot
+```
 
----
-### Step 7.1 *Add your user to the www-data group*
->Regardless of which web server you use, you should add your user to the www-data group so that you may create/edit files belonging to the group. Replace $USER for your username, if you will not use the current user for nntmux.
->>`sudo usermod -a -G www-data $USER`
+## Step 8: Configuring PHP
 
->This requires you to log back in before it takes effect. Do so now or before the Aquiring NNTmux step.
->>`sudo reboot`
 
----
-
-### Step 8 *Configuring PHP:*
-
----
-
->Open php.ini for the CLI SAPI (/etc/php/8.2/cli/php.ini):
->>`sudo nano /etc/php/8.2/cli/php.ini`
+Open php.ini for the CLI SAPI (`/etc/php/8.2/cli/php.ini`):
+```
+sudo nano /etc/php/8.2/cli/php.ini
+```
 
 >Change the following settings:
 >>`max_execution_time = 120`
@@ -496,32 +478,30 @@ SESSION_DOMAIN=
 
 Folders must be owned by www-data group (`sudo chown -R youruser:www-data + foldername`)
 
->>`sudo chown -R your_user:www-data /var/www/NNTmux/bootstrap/cache/` 
+```
+sudo chown -R your_user:www-data /var/www/NNTmux/bootstrap/cache/
+sudo chown -R your_user:www-data /var/www/NNTmux/storage/logs/
+sudo chown -R your_user:www-data /var/www/NNTmux/resources/tmp/
+sudo chown -R your_user:www-data /var/www/NNTmux/public/
+sudo chmod -R 755 /var/www/NNTmux/vendor/
+sudo chmod -R 777 /var/www/NNTmux/storage/
+sudo chmod -R 777 /var/www/NNTmux/resources/
+sudo chmod -R 777 /var/www/NNTmux/public/
+```
 
->>`sudo chown -R your_user:www-data /var/www/NNTmux/storage/logs/` 
+Configure nntmux by issuing the following commands:
 
->>`sudo chown -R your_user:www-data /var/www/NNTmux/resources/tmp/` 
+```
+php artisan nntmux:install
+```
 
->>`sudo chown -R your_user:www-data /var/www/NNTmux/public/` 
+You will be prompted with several questions to be sure that everything goes smoothly
 
->>`sudo chmod -R 755 /var/www/NNTmux/vendor/`
+Open your web browser and point it to your site.
 
->>`sudo chmod -R 777 /var/www/NNTmux/storage/`
+If this only shows you the web servers default page, you probably need to use a domain name of some kind.
 
->>`sudo chmod -R 777 /var/www/NNTmux/resources/`
-
->>`sudo chmod -R 777 /var/www/NNTmux/public/`
-
->Configure nntmux by issuing the following commands:
-
->>`php artisan nntmux:install`
-
->You will be prompted with several questions to be sure that everything goes smoothly
-
->Open your web browser and point it to your site.
-
->>If this only shows you the web servers default page, you probably need to use a domain name of some kind.
->>Open your local hosts file (on the computer which you are trying to browse from) and add an entry for the target server.
+Open your local hosts file (on the computer which you are trying to browse from) and add an entry for the target server.
 >>>`sudo nano /etc/hosts`
 
 >>>`IpAddressOfYourServer   <server_name_used_in_configuration>`
@@ -632,52 +612,47 @@ This section explains how to install and configure Manticore Search, a full-text
 
 ---
 
-### Step 13 *Extra stuff:*
+## Step 13: *Extra stuff:*
 
----
+### IRCScraper
 
->**IRCScraper:**
+IRCSraper is a bot that connects to a IRC server to download PreDB information into your NNTmux SQL database.
 
->IRCSraper is a bot that connects to a IRC server to download PreDB information into your NNTmux SQL database.
+This helps renaming releases and gives extra information on your releases.
 
->This helps renaming releases and gives extra information on your releases.
+You need to edit your `.env` file for irc settings change, or defaults from `config/irc_settings.php` will be used
 
-> You need to edit your .env file for irc settings change, or defaults from config/irc_settings.php will be used
+Update at least `IRC_USERNAME` with a nickname to be used on the IRC channel
 
->Update at least IRC_USERNAME with a nickname to be used on the IRC channel
+Make sure you set `Scrape Irc Channels` to yes within the _TMUX Admin_ settings 
 
->Make sure you set "Scrape Irc Channels" to yes within the TMUX Admin settings 
+### Redis server stats
 
----
+Redis is recommended caching server
 
->**Redis server stats:**
+You can enable stats monitoring of redis server (if you use it).  
+You need to do the following
 
->You can enable stats monitoring of redis server (if you use it). You need to do the following:
+```
+sudo apt install redis-server php-redis
+sudo apt install rubygems ruby-dev
+sudo gem install redis-stat
+sudo nano /etc/redis/redis.conf
+```
+```
+maxmemory 128mb
+maxmemory-policy allkeys-lru
+```
 
->>`sudo apt install redis-server php-redis`
+```
+sudo systemctl restart redis-server.service
+sudo systemctl enable redis-server.service
+```
 
->>`sudo apt install rubygems ruby-dev`
-
->>`sudo gem install redis-stat`
-
->>`sudo nano /etc/redis/redis.conf`
-
->>`maxmemory 128mb`
-
->>`maxmemory-policy allkeys-lru`
-
->>`sudo systemctl restart redis-server.service`
-
->>`sudo systemctl enable redis-server.service`
-
->Redis is recommended caching server
-
----
-
-### Queues
+## Queues
 
 [Email queues](https://github.com/NNTmux/newznab-tmux/wiki/Email-queue)
 
-### Conclusion
+## Conclusion
 
 >For questions join IRC, server [Synirc](https://www.synirc.net/servers) channel #tmux
