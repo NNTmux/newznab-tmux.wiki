@@ -10,8 +10,6 @@ this is an example
 
 **PHP 8.2** and **MariaDB 10.5** are the minimum supported versions.
 
----
-
 ## Step 1: Updating your operating system
 
 Update all your sources, upgrade your applications, reboot the server
@@ -285,177 +283,135 @@ sudo reboot
 
 ## Step 8: Configuring PHP
 
-
 Open php.ini for the CLI SAPI (`/etc/php/8.2/cli/php.ini`):
 ```
 sudo nano /etc/php/8.2/cli/php.ini
 ```
 
->Change the following settings:
->>`max_execution_time = 120`
+Change the following settings:
+```
+max_execution_time = 120
+```
 
->The following can be set to `-1` if you have a large amount of system RAM (>=8GB):
->>`memory_limit = 1024M`
+The following can be set to `-1` if you have a large amount of system RAM (>=8GB):
+```
+memory_limit = 1024M
+```
 
->Change your timezone from a list of timezones [here](http://php.net/manual/en/timezones.php). **Remove the preceding ;**
->>`date.timezone = YourLocalTimezone`
+Change your timezone from a list of timezones [here](http://php.net/manual/en/timezones.php).  
+**Remove the preceding ;**
+```
+date.timezone = YourLocalTimezone
+```
 
->Enable error logging (Needed when reporting bugs)
->>`error_reporting = E_ALL`
+Enable error logging (Needed when reporting bugs)
+```
+error_reporting = E_ALL
+log_errors = On
+error_log = php-errors.log
+```
 
->>`log_errors = On`
+Open the Web SAPI php.ini (for PHP8 /etc/php/8.2/).
 
->>`error_log = php-errors.log`
+- If you have installed Apache2: `sudo nano /etc/php/8.2/apache2/php.ini`
+- If you have installed Nginx:   `sudo nano /etc/php/8.2/fpm/php.ini`
 
+Change the settings using the **same** settings as the CLI SAPI.
 
->Close and save this file.
+Restart Apache2 or PHP-FPM (if you use nginx for example):
+```
+sudo service apache2 restart
+sudo service php8.2-fpm restart
+```
 
->Open the Web SAPI php.ini (for PHP8 /etc/php/8.2/).
+## Step 9: Installing extra software
 
->If you have installed Apache2: `sudo nano /etc/php/8.2/apache2/php.ini`
+### [Unrar](http://en.wikipedia.org/wiki/Unrar)
 
->If you have installed Nginx:   `sudo nano /etc/php/8.2/fpm/php.ini`
+You can install Unrar from the repositories, but it's quite old:
+```
+sudo apt install unrar
+```
 
->Change the settings using the same settings as the CLI SAPI.
+You can also install it by downloading the newest version (recommended, as some RAR files require version 5+)
+Go to http://www.rarlab.com/download.htm, look for the newest unrar version (7.01 when this guide was updated), right click it and copy the link.
+Replace the link below with the one you copied:
 
->Restart Apache2 or PHP-FPM (if you use nginx for example):
->>`sudo service apache2 restart`
-
->>`sudo service php8.2-fpm restart`
-
----
-
-### Step 9 *Installing extra software:*
-
----
-
->*[Unrar](http://en.wikipedia.org/wiki/Unrar):*
-
->You can install Unrar from the repositories, but it's quite old:
->> `sudo apt install unrar`
-
->You can also install it by downloading the newest version (recommended, as some RAR files require version 5+):
->Go to http://www.rarlab.com/download.htm, look for the newest unrar version (7.01 when this guide was updated), right click it and copy the link.
->Replace the link below with the one you copied:
-
->>`mkdir -p ~/new_unrar && cd ~/new_unrar`
-
->>`wget https://www.rarlab.com/rar/rarlinux-x64-701.tar.gz`
-
->>`tar -xzf rarlinux*.tar.gz`
-
->>`sudo mv /usr/bin/unrar /usr/bin/unrar4`
-
->>`sudo mv rar/unrar /usr/bin/unrar`
-
->>`sudo chmod 755 /usr/bin/unrar`
-
->>`cd ~/ && rm -rf ~/new_unrar`
-
----
+```
+mkdir -p ~/new_unrar && cd ~/new_unrar
+wget https://www.rarlab.com/rar/rarlinux-x64-701.tar.gz
+tar -xzf rarlinux*.tar.gz
+sudo mv /usr/bin/unrar /usr/bin/unrar4
+sudo mv rar/unrar /usr/bin/unrar
+sudo chmod 755 /usr/bin/unrar
+cd ~/ && rm -rf ~/new_unrar
+```
 
 On Ubuntu you can use the following command to install all additional requirements or follow the individual installations steps below:
+[7zip](http://www.7-zip.org/), [Mediainfo](http://mediaarea.net/en/MediaInfo), [Lame](http://lame.sourceforge.net/), [FFmpeg](http://www.ffmpeg.org/) or [avconv](http://libav.org/avconv.html)
+```
+sudo apt install p7zip-full mediainfo lame ffmpeg`
 
->>`sudo apt install p7zip-full mediainfo lame ffmpeg`
+You can download mediainfo using the deb files of libmediainfo, libzen0 and mediainfo (CLI) on http://mediaarea.net/en/MediaInfo/Download/Ubuntu  
+Once you have all 3 deb files, install them by typing `sudo dpkg -i` followed by the name of the file.
 
----
+You may have to install libzen0 package first
+```
+sudo apt install libzen0
+```
 
->*[7zip](http://www.7-zip.org/):*
->>`sudo apt install p7zip-full`
+You can alternatively install ffmpeg (manual compilation) https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
 
----
+## Step 10: Acquiring NNTmux
 
->*[Mediainfo](http://mediaarea.net/en/MediaInfo):*
+Switch your active group to 'www-data'.
+```
+newgrp www-data
+```
 
->Go to http://mediaarea.net/en/MediaInfo/Download/Ubuntu, download the deb files for
-libmediainfo, libzen0 and mediainfo (CLI)
+Switch to the system's www location.
+```
+cd /var/www/
+```
 
->You can download by right clicking on them, copy link, then type `wget` and paste the link after.
+This folder should have been created when apache2 was installed (by php8.2 dependencies). If, for whatever reason, it did not do:
+```
+mkdir -p /var/www
+sudo chown www-data:www-data /var/www
+sudo chmod 775 /var/www
+```
 
->Once you have all 3 deb files, install them by typing `sudo dpkg -i` followed by the name of the file.
->You may have to install libzen0 package first. If so do:
->>`sudo apt install libzen0`
+[Install Composer and git clone NNTmux](https://github.com/NNTmux/newznab-tmux/wiki/Installing-Composer)
 
----
 
->*[Lame](http://lame.sourceforge.net/):*
->>`sudo apt install lame`
+## Step 11: Setting up NNTmux
 
----
+Now you need to copy the sample `.env` config file and change the settings for you NNTmux environment:
+```
+cp .env.example .env
+nano .env
+```
 
->*[FFmpeg](http://www.ffmpeg.org/) or [avconv](http://libav.org/avconv.html):*
-
->You can alternatively install ffmpeg:
->>(manual compilation)
-https://trac.ffmpeg.org/wiki/CompilationGuide/Ubuntu
-
----
-
-### Step 10 *Acquiring NNTmux:*
-
----
-
->Switch your active group to 'www-data'.
->>`newgrp www-data`
-
->Switch to the system's www location.
->>`cd /var/www/`
-
->>This folder should have been created when apache2 was installed (by php8.2 dependencies). If, for whatever reason, it did not do:
->>>`mkdir -p /var/www`
-
->>>`sudo chown www-data:www-data /var/www`
-
->>>`sudo chmod 775 /var/www`
-
----
-
->[Install Composer and git clone NNTmux](https://github.com/NNTmux/newznab-tmux/wiki/Installing-Composer)
-
----
-
-### Step 11 *Setting up NNTmux:*
-
----
-
-Now you need to copy the sample .env config file and change the settings for you NNTmux environment:
-
->>`cp .env.example .env`
-
->>`nano .env`
-
->As a minimum update the following settings:
----
+As a minimum update the following settings:
+```
 DB_HOST=yourMySQLServer
-
 DB_PORT=3306
-
 DB_USER=nntmuxMySQLuser
-
 DB_PASSWORD=nntmuxMySQLpassword
-
 DB_NAME=nntmux
 
 NNTP_USERNAME=YourNNTPUsername
-
 NNTP_PASSWORD=YourNNTPPassword
-
 NNTP_SERVER=YourNNTPServerAddress
-
 NNTP_PORT=119
-
 NNTP_SSLENABLED=false
-
 NNTP_SOCKET_TIMEOUT=120
 
 ADMIN_USER=AdminUserNick
-
 ADMIN_PASS=AdminUserPass
-
 ADMIN_EMAIL=AdminUserEmailAddress
 
 APP_ENV=production
-
 APP_DEBUG=false
 
 APP_TZ=YourTimeZone (Same as your PHP TimeZone)
@@ -463,19 +419,20 @@ APP_TZ=YourTimeZone (Same as your PHP TimeZone)
 APP_URL=
 
 SESSION_DOMAIN=
+```
 
->If command `hostname -f` reports empty hostname use above settings, if they report correct domain, you can use that for APP_URL and SESSION_DOMAIN.
+If command `hostname -f` reports empty hostname use above settings  
+If they report correct domain, you can use that for APP_URL and SESSION_DOMAIN.
 
->You should only use APP_ENV=local when you are setting your server up in a testing environment else you need to set APP_ENV=production. Fail to set it to production and disabling debug will expose sensitive information to the internet.
+You should only use `APP_ENV=local` when you are setting your server up in a testing environment else you need to set `APP_ENV=production`.  
+Fail to set it to production and disabling debug will expose sensitive information to the internet.
 
----
+Install NNTmux additional components by issuing the following command:
+```
+composer install
+```
 
->Install NNTmux additional components by issuing the following command:
-
->>`composer install`
-
->Set the required directory permissions:
-
+Set the required directory permissions:
 Folders must be owned by www-data group (`sudo chown -R youruser:www-data + foldername`)
 
 ```
@@ -502,115 +459,106 @@ Open your web browser and point it to your site.
 If this only shows you the web servers default page, you probably need to use a domain name of some kind.
 
 Open your local hosts file (on the computer which you are trying to browse from) and add an entry for the target server.
->>>`sudo nano /etc/hosts`
+```
+sudo nano /etc/hosts
+IpAddressOfYourServer   <server_name_used_in_configuration>
+```
 
->>>`IpAddressOfYourServer   <server_name_used_in_configuration>`
-
->Next, click on the "Edit Site>Edit Site" menu in the sidebar,
+Next, click on the "Edit Site>Edit Site" menu in the sidebar,
 scroll down to "Use Compressed Headers" and set to "Yes", if your server supports it. Then scroll up to find the "3rd Party Application Paths" section and fill out the paths to the optional software like unrar/ffmpeg/etc..
 
->To figure out the path to the optional software, type `which` followed by the name of the program.
+To figure out the path to the optional software, type `which` followed by the name of the program.
 Example: `which unrar`
 
->Signing up to all the API services(Amazon/Trakt/OMDB/etc) is recommended, the keys we offer are used by many
+Signing up to all the API services(Amazon/Trakt/OMDB/etc) is recommended, the keys we offer are used by many
 NNTmux sites and are throttled so you will get almost no results from those.
 
----
+## Manticore or Elasticsearch
 
-**[Mandatory (Manticore or Elasticsearch)]**
-
->**Manticore Search:**
-
----
+### Manticore Search
 
 This section explains how to install and configure Manticore Search, a full-text search engine that NNTmux uses to index and search releases and predb data. You need to follow these steps:
 
 - Go to the Manticore Search website and follow the instructions for your operating system to add their repository and install the package: https://manticoresearch.com/install/
 - Copy the Manticore configuration file from the NNTmux folder to the Manticore folder. This file contains the settings for connecting to your database and creating the indexes:
 
-`sudo cp /var/www/NNTmux/misc/manticoresearch/manticore.conf /etc/manticoresearch/manticore.conf`
+```
+sudo cp /var/www/NNTmux/misc/manticoresearch/manticore.conf /etc/manticoresearch/manticore.conf
+```
 
-- Create two folders for storing the Manticore data and logs. You can change the locations in the manticore.conf file if you want:
-
-`sudo mkdir -p /var/lib/manticore/data/`
-
-`sudo mkdir -p /var/log/manticore/`
-
+Create two folders for storing the Manticore data and logs. You can change the locations in the manticore.conf file if you want:
+```
+sudo mkdir -p /var/lib/manticore/data/
+sudo mkdir -p /var/log/manticore/
+```
 - Start the Manticore service and enable it to run on boot:
-
-`sudo service manticore start`
-
-`sudo systemctl enable manticore.service`
+```
+sudo service manticore start
+sudo systemctl enable manticore.service
+```
 
 - Run two commands to populate the Manticore indexes with the releases and predb data from your database. This might take some time depending on how much data you have:
+```
+php artisan nntmux:populate --manticore --releases
+php artisan nntmux:populate --manticore --predb
+```
 
-`php artisan nntmux:populate --manticore --releases`
+### Elasticsearch
 
-`php artisan nntmux:populate --manticore --predb`
+Follow install instruction from here: https://tecadmin.net/setup-elasticsearch-on-ubuntu/
 
----
+```
+php artisan nntmux:create-es-indexes
+php artisan nntmux:populate --elastic --releases
+php artisan nntmux:populate --elastic --predb
+enable elasticsearch in your .env by setting ELASTICSEARCH_ENABLED=true
+```
 
->**Elasticsearch:**
+## Step 12: Indexing
 
----
+### Manual indexing:
 
->> Follow install instruction from here: https://tecadmin.net/setup-elasticsearch-on-ubuntu/
+We **do not recommend** doing manual indexing, as NNTmux is heavily using tmux for its scripts. 
 
->`php artisan nntmux:create-es-indexes`
+Automatic indexing is what we recommend.
 
->`php artisan nntmux:populate --elastic --releases`
+### Automatic indexing:
 
->>`php artisan nntmux:populate --elastic --predb`
+Indexing using the Tmux scripts
 
->>`enable elasticsearch in your .env by setting ELASTICSEARCH_ENABLED=true`
+Install tmux, tmux is similar to screen but allows to have multiple terminals visible and other features.
+```
+sudo apt purge tmux
+```
 
----
+Run the included tmux install script, it will fetch, compile and install latest tmux from their official github page
+```
+./install_tmux.sh
+```
 
-### Step 12 *Indexing:*
+On your website, head to the admin tmux page (`http://IpAddressOfYourServer/admin/tmux-edit`)
 
----
+Take your time and read through all the options carefully.
 
-##### Manual indexing:
+Click on _Save Tmux Settings_ at the bottom of the page.
 
-> We do not recommend doing manual indexing, as NNTmux is heavily using tmux for its scripts. 
-> Automatic indexing is what we recommend.
+From your installation root
 
----
+- Start the tmux script.
+```
+php artisan tmux-ui:start
+```
 
-##### Automatic indexing:
+To stop tmux and optionally kill the session (optional --kill or shorthand -k switch to kill the tmux session)
+```
+php artisan tmux-ui:stop --kill
+```
 
->**Indexing using the Tmux scripts(this is the only option now, screen scripts have been removed):**
+You can now detach from tmux using this keyboard combo (press control and a, let go press d): `control+a d`
 
->Install tmux, tmux is similar to screen but allows to have multiple terminals visible and other features.
+To re-attach to tmux, type `tmux attach` or `tmux att`
 
->>`sudo apt purge tmux`
-
->Run the included tmux install script, it will fetch, compile and install latest tmux from their official github page
->>`./install_tmux.sh`
-
->On your website, head to the admin tmux page (http://IpAddressOfYourServer/admin/tmux-edit)
-
->Take your time and read through all the options carefully.
-
->Click on `Save Tmux Settings` at the bottom of the page.
-
->From your installation root
-
->Start the tmux script.
->>`php artisan tmux-ui:start`
-
-> To stop tmux and optionaly kill the session(optional --kill or shorthand -k switch to kill the tmux session)
->>`php artisan tmux-ui:stop --kill`
-
->You can now detach from tmux using this keyboard combo(press control and a, let go press d): `control+a d`
-
->To re-attach to tmux, type `tmux attach` or `tmux att`
-
----
-
->There are other automated scripts, you can open them in a text editor or ask around / do research to see what they do.
-
----
+There are other automated scripts, you can open them in a text editor or ask around / do research to see what they do.
 
 ## Step 13: *Extra stuff:*
 
