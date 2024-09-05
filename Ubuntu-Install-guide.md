@@ -1,9 +1,9 @@
 # Ubuntu Install guide
 
-_This guide was designed for Ubuntu 20.04+ and derivatives (Linux Mint/Elemantary OS/etc.), using this guide on Debian or other Linux Distributions might or might not function.  
-This guide might have errors or be obsolete by the time you read it, doing some research on your part on how to fix issues if they arise is required._
+_This guide was designed for Ubuntu 20.04+ and derivatives (Linux Mint/Elementary OS/etc.); using this guide on Debian or other Linux Distributions might or might not function.  
+This guide might have errors or need to be updated by the time you read it; doing some research on your part on how to fix issues if they arise is required._
 
-Notes: In this guide you will see commands within grey rectangles. When you see these, you must type them into a command line interface (terminal window). Example:
+Notes: In this guide, you will see commands within grey rectangles. You must type these into a command line interface (terminal window) when you see them. Example:
 
 ```bash
 this is an example
@@ -13,13 +13,13 @@ this is an example
 
 ## Step 1: Updating your operating system
 
-Update all your sources, upgrade your applications, reboot the server
+Update all your sources, upgrade your applications, reboot the server.
 
 ```bash
 sudo apt update
 sudo apt upgrade
 sudo apt dist-upgrade
-reboot
+sudo reboot
 ```
 
 ## Step 2: Installing pre-requisite software
@@ -28,12 +28,12 @@ These programs will be used later on to install additional software.
 They might already be installed on your operating system.
 
 ```bash
-sudo apt install software-properties-common git make`
+sudo apt install software-properties-common git make
 ```
 
 ## Step 3: Adding a repository for the minimum supported PHP version
 
-_NNtmux supports PHP version 8.2 or higher, if your distro does not have 8.2+, you must add a repository._
+_NNtmux supports PHP version 8.2 or higher; if your distro does not have 8.2+, you must add a repository._
 
 ```bash
 sudo add-apt-repository ppa:ondrej/php
@@ -42,7 +42,7 @@ sudo add-apt-repository ppa:ondrej/php
 ## Step 4: Installing PHP and the required extensions
 
 ```bash
-sudo apt install php-pear php8.2 php8.2-cli php8.2-dev php8.2-common php8.2-curl php8.2-gd php8.2-mysql php8.2-mbstring php8.2-xml php8.2-intl php8.2-fpm php8.2-bcmath php8.2-zip php-imagick php8.2-redis redis-server
+sudo apt install php-pear php8.3-cli php8.3-dev php8.3-common php8.3-curl php8.3-gd php8.3-mysql php8.3-mbstring php8.3-xml php8.3-intl php8.3-fpm php8.3-bcmath php8.3-zip php-imagick php8.3-redis redis-server
 ```
 
 ## Step 5: Installing a MySQL server and client
@@ -51,18 +51,18 @@ _You have multiple choices when it comes to a MySQL server and client,_
 _you will need to do some research to figure out which is the best for you._
 _We recommend MariaDB for most people._
 
-_To find out what the correct repository is for your version of Ubuntu visit: <https://mariadb.org/download/?t=repo-config>_
+_To find out what the correct repository is for your version of Ubuntu, visit: <https://mariadb.org/download/?t=repo-config>_
 _And follow instructions on that page_
 
 ## Step 6: Configuring MySQL
 
-- Edit my.cnf (the location can vary, type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
+- Edit my.cnf (the location can vary; type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
 
 ```bash
 sudo nano /etc/mysql/my.cnf`
 ```
 
-- Add (or change them if they already exist ; they go under the [mysqld] section) the following:
+- Add (or change them if they already exist; they go under the [mysqld] section) the following:
 
 ```conf
 [mysqld]
@@ -71,14 +71,14 @@ group_concat_max_len = 8192
 max_connections = 200
 ```
 
-- Add (or change them if they already exist ; they go under the [innodb] section) the following:
+- Add (or change them if they already exist; they go under the [innodb] section) the following:
 
 ```conf
 [innodb]
 innodb_buffer_pool_size = 256M
 ```
 
-Consider raising the key_buffer_size to 256M to start, later on you can raise this more as your database grows.  
+Consider raising the key_buffer_size to 256M to start; later, you can raise this more as your database grows.  
 You can run `php show_table_sizes.php 0` from _/var/www/NNTmux/misc/testing/DB_ to see the recommended `innodb_buffer_pool_size`.
 
 ```bash
@@ -129,7 +129,7 @@ Only install Apache2 or Nginx, **do not install both** to avoid issues.
 
 ```bash
 sudo apt install apache2
-sudo apt install libapache2-mod-php8.2
+sudo apt install libapache2-mod-php8.3
 apache2 -v
 ```
 
@@ -200,7 +200,7 @@ sudo apt install -y nginx
 Install php fpm, which sends the PHP files to Nginx:
 
 ```bash
-sudo apt install -y php8.2-fpm
+sudo apt install -y php8.3-fpm
 ```
 
 Create a nginx configuration file for your NNTmux website
@@ -264,7 +264,7 @@ If you have changed the fastcgi_pass to tcp (127.0.0.1:9000), you must edit `www
 sudo nano /etc/php/version.number/fpm/pool.d/www.conf
 ```
 
-Change `listen = /var/run/php8.2-fpm.sock` to `listen = 127.0.0.1:9000`
+Change `listen = /var/run/php8.3-fpm.sock` to `listen = 127.0.0.1:9000`
 
 Create a log folder if it does not exist:
 
@@ -280,11 +280,11 @@ sudo unlink /etc/nginx/sites-enabled/default
 sudo ln -s /etc/nginx/sites-available/NNTmux /etc/nginx/sites-enabled/NNTmux
 ```
 
-Restart Nginx and php8.2-fpm:
+Restart Nginx and php8.3-fpm:
 
 ```bash
 sudo service nginx restart
-sudo service php8.2-fpm restart
+sudo service php8.3-fpm restart
 ```
 
 #### Step 7.1: Add your user to the www-data group
@@ -347,7 +347,7 @@ Restart Apache2 or PHP-FPM (if you use nginx for example):
 
 ```bash
 sudo service apache2 restart
-sudo service php8.2-fpm restart
+sudo service php8.3-fpm restart
 ```
 
 ## Step 9: Installing extra software
@@ -406,7 +406,7 @@ Switch to the system's www location.
 cd /var/www/
 ```
 
-This folder should have been created when apache2 was installed (by php8.2 dependencies). If, for whatever reason, it did not do:
+This folder should have been created when apache2 was installed (by php8.3 dependencies). If, for whatever reason, it did not do:
 
 ```bash
 mkdir -p /var/www
