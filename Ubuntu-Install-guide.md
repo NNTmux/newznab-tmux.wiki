@@ -54,12 +54,46 @@ _We recommend MariaDB for most people._
 _To find out what the correct repository is for your version of Ubuntu, visit: <https://mariadb.org/download/?t=repo-config>_
 _And follow instructions on that page_
 
+### Example
+
+```bash
+sudo apt install apt-transport-https curl
+sudo mkdir -p /etc/apt/keyrings
+sudo curl -o /etc/apt/keyrings/mariadb-keyring.pgp 'https://mariadb.org/mariadb_release_signing_key.pgp'
+```
+
+### MariaDB 11.4
+
+To install MariaDB 11.4, add the following to `/etc/apt/sources.list.d/mariadb.list`:
+
+```bash
+sudo tee /etc/apt/sources.list.d/mariadb.list <<EOF
+# MariaDB 11.4 repository list - created 2024-09-06 18:59 UTC
+# https://mariadb.org/download/
+X-Repolib-Name: MariaDB
+Types: deb
+# deb.mariadb.org is a dynamic mirror if your preferred mirror goes offline. See https://mariadb.org/mirrorbits/ for details.
+# URIs: https://deb.mariadb.org/11.4/ubuntu
+URIs: https://mirror.rackspace.com/mariadb/repo/11.4/ubuntu
+Suites: noble
+Components: main main/debug
+Signed-By: /etc/apt/keyrings/mariadb-keyring.pgp
+EOF
+```
+
+Install MariaDB 11.4:
+
+```bash
+sudo apt-get update
+sudo apt-get install mariadb-server
+```
+
 ## Step 6: Configuring MySQL
 
 - Edit my.cnf (the location can vary; type `mysqld -v --help | grep -A 1 'Default options'` to find all the possible locations):
 
 ```bash
-sudo nano /etc/mysql/my.cnf`
+sudo nano /etc/mysql/my.cnf
 ```
 
 - Add (or change them if they already exist; they go under the [mysqld] section) the following:
