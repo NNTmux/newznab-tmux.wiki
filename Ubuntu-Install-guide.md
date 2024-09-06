@@ -64,10 +64,10 @@ sudo curl -o /etc/apt/keyrings/mariadb-keyring.pgp 'https://mariadb.org/mariadb_
 
 ### MariaDB 11.4
 
-To install MariaDB 11.4, add the following to `/etc/apt/sources.list.d/mariadb.list`:
+To install MariaDB 11.4, add the following to `/etc/apt/sources.list.d/mariadb.sources`:
 
 ```bash
-sudo tee /etc/apt/sources.list.d/mariadb.list <<EOF
+sudo tee /etc/apt/sources.list.d/mariadb.sources <<EOF
 # MariaDB 11.4 repository list - created 2024-09-06 18:59 UTC
 # https://mariadb.org/download/
 X-Repolib-Name: MariaDB
@@ -134,7 +134,7 @@ nntmux is the database name, you can change this if you want.
 CREATE DATABASE nntmux;
 ```
 
-Change YourMySQLServerHostName to the hostnameserver's hostname. If your MySQL server is local, use **localhost**.
+Change YourMySQLServerHostName to the IP address or hostname. If your MySQL server is local, use **localhost**.
 - If remote, try the domain name or IP address.  
 
 Change YourMySQLUsername for your username to connect to MySQL in NNTmux.  
@@ -143,7 +143,7 @@ Change YourMySQLUsername for your username to connect to MySQL in NNTmux.
 ```sql
 GRANT ALL ON nntmux.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' IDENTIFIED BY 'SomePassword';
 GRANT ALL PRIVILEGES ON *.* TO 'YourMySQLUsername'@'YourMySQLServerHostName' WITH GRANT OPTION;
-flush privileges;```
+flush privileges;
 ```
 
 Exit MySQL
@@ -242,7 +242,7 @@ sudo nano /etc/nginx/sites-available/NNTmux
 ```
 
 Paste the following into the file, change the settings as needed:
-The server_name must be changed if you want to use a different hostname differentcfromst.
+The server_name must be changed if you want to use a different hostname than localhost.
 Example: `server_name localhost 192.168.1.29 mydomain.com;` would work on all those 3.
 The _fastcgi_pass_ can be changed to TCP by uncommenting it; sockets are faster.
 
@@ -253,7 +253,7 @@ The _fastcgi_pass_ can be changed to TCP by uncommenting it; sockets are faster.
         server_name localhost;
 
         # These are the log locations; you should not have to change these.
- them  access_log /var/log/nginx/access.log;
+        access_log /var/log/nginx/access.log;
         error_log /var/log/nginx/error.log;
 
         # This is the root web folder for NNTmux; you shouldn't have to change this.
@@ -321,7 +321,7 @@ sudo service php8.3-fpm restart
 
 #### Step 7.1: Add your user to the www-data group
 
-Regardless of which web server you use, you should add your user to the www-data group so that you may create/edit files belonging to the group. If you won't be using the current user for nntmux, please replace $ USER with your username.
+Regardless of which web server you use, you should add your user to the www-data group so that you may create/edit files belonging to the group. If you won't be using the current user for nntmux, please replace $USER with your username.
 
 ```bash
 sudo usermod -a -G www-data $USER
@@ -393,7 +393,7 @@ sudo apt install unrar
 ```
 
 You can also install it by downloading the newest version (recommended, as some RAR files require version 5+)
-Go to http://www.rarlab.com/download.htm>, look for the newest unrar version (7.01, when this guide was updated), right-click it, and copy the link.
+Go to <https://www.rarlab.com/download.htm>, look for the newest unrar version (7.01, when this guide was updated), right-click it, and copy the link.
 Replace the link below with the one you copied:
 
 ```bash
@@ -491,7 +491,7 @@ If command `hostname -f` reports an empty hostname, use the above settings
 If they report correct domain, you can use that for APP_URL and SESSION_DOMAIN.
 
 You should only use `APP_ENV=local` when setting your server up in a testing environment; otherwise, you need to set `APP_ENV=production`.  
-Fail to Failureit to production and disabling debug widebuggingpose sensitive information to the internet.
+Fail to set it to production and disabling debug mode will expose sensitive information to the internet.
 
 Install NNTmux additional components by issuing the following command:
 
@@ -540,7 +540,7 @@ To find the path to the optional software, type `which` followed by the program'
 Example: `which unrar`
 
 Signing up for all the API services(Amazon/Trakt/OMDB/etc.) is recommended; the keys we offer are used by many.
-NNTmux sites and are ttled so you w, ill get almost no results from those.
+NNTmux sites and are throttled so you will get almost no results from those.
 
 ## Manticore or Elasticsearch
 
