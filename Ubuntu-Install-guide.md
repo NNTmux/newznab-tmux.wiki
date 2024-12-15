@@ -42,7 +42,7 @@ sudo add-apt-repository ppa:ondrej/php
 ## Step 4: Installing PHP and the required extensions
 
 ```bash
-sudo apt install php-pear php8.3-cli php8.3-dev php8.3-common php8.3-curl php8.3-gd php8.3-mysql php8.3-mbstring php8.3-xml php8.3-intl php8.3-fpm php8.3-bcmath php8.3-zip php-imagick php8.3-redis redis-server
+sudo apt install php-pear php8.3-cli php8.3-dev php8.3-common php8.3-curl php8.3-gd php8.3-mysql php8.3-mbstring php8.3-xml php8.3-intl php8.3-fpm php8.3-bcmath php8.3-zip php8.3-imagick php8.3-redis redis-server
 ```
 
 ## Step 5: Installing a MySQL server and client
