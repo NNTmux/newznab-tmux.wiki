@@ -188,7 +188,7 @@ Paste the following into it (changing your paths as required):
             AllowOverride All
             Require all granted
         </Directory>
-        Alias /covers /var/www/NNTmux/resources/covers
+        Alias /covers /var/www/NNTmux/storage/covers
     </VirtualHost>
 ```
 
