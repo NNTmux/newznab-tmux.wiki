@@ -657,24 +657,8 @@ Make sure you set `Scrape Irc Channels` to yes within the _TMUX Admin_ settings
 Redis is a recommended caching server.
 
 You can enable stats monitoring of the Redis server if you use it).  
-You need to do the following
+You just need to enable the option in tmux settings in admin area.
 
-```bash
-sudo apt install redis-server php-redis
-sudo apt install rubygems ruby-dev
-sudo gem install redis-stat
-sudo nano /etc/redis/redis.conf
-```
-
-```conf
-maxmemory 128mb
-maxmemory-policy allkeys-lru
-```
-
-```bash
-sudo systemctl restart redis-server.service
-sudo systemctl enable redis-server.service
-```
 
 ## Queues
 
