@@ -368,10 +368,10 @@ log_errors = On
 error_log = php-errors.log
 ```
 
-Open the Web SAPI php.ini (for PHP8 /etc/php/8.2/).
+Open the Web SAPI php.ini (for PHP8 /etc/php/8.3/).
 
-- If you have installed Apache2: `sudo nano /etc/php/8.2/apache2/php.ini`
-- If you have installed Nginx:   `sudo nano /etc/php/8.2/fpm/php.ini`
+- If you have installed Apache2: `sudo nano /etc/php/8.3/apache2/php.ini`
+- If you have installed Nginx:   `sudo nano /etc/php/8.3/fpm/php.ini`
 
 Change the settings using the **same** settings as the CLI SAPI.
 
@@ -460,6 +460,7 @@ nano .env
 As a minimum update the following settings:
 
 ```conf
+DB_CONNECTION=mariadb   or mysql if you use mysql
 DB_HOST=yourMySQLServer
 DB_PORT=3306
 DB_USER=nntmuxMySQLuser
@@ -622,13 +623,13 @@ From your installation root
 - Start the tmux script.
 
 ```bash
-php artisan tmux-ui:start
+php artisan tmux:start
 ```
 
 To stop tmux and optionally kill the session (optional --kill or shorthand -k switch to kill the tmux session)
 
 ```bash
-php artisan tmux-ui:stop --kill
+php artisan tmux:stop
 ```
 
 You can now detach from tmux using this keyboard combo (press control and a, let go press d): `control+a d`
