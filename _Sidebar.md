@@ -21,4 +21,3 @@
 
 ### Help
 * [Troubleshooting](Troubleshooting)
-* [Dev Notes](Dev-notes)
