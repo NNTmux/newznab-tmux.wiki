@@ -669,10 +669,9 @@ php artisan tmux:start
 
 | Command | Description |
 |---------|-------------|
-| `tmux attach` | Reconnect to tmux session |
+| `tmux att` | Reconnect to tmux session |
 | `Ctrl+A, D` | Detach from tmux |
 | `php artisan tmux:stop` | Stop processing |
-| `php artisan tmux:stop --kill` | Stop and kill session |
 
 ---
 
