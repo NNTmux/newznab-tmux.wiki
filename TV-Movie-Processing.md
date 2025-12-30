@@ -39,10 +39,14 @@ OMDB_API_KEY=your_key_here
 
 ### Getting API Keys
 
-- **TMDB:** Free at https://www.themoviedb.org/settings/api
-- **TVDB:** Free at https://thetvdb.com/dashboard/account/apikey (requires account)
-- **Trakt:** Free at https://trakt.tv/oauth/applications (create new app)
-- **OMDB:** Free tier available at https://www.omdbapi.com/apikey.aspx
+| Service | URL | Purpose |
+|---------|-----|---------|
+| TMDB | https://www.themoviedb.org/settings/api | Movies & TV (Primary) |
+| TVDB | https://thetvdb.com/dashboard/account/apikey | TV Shows (Fallback) |
+| Trakt | https://trakt.tv/oauth/applications | User ratings |
+| OMDB | https://www.omdbapi.com/apikey.aspx | Movie ratings |
+
+---
 
 ## TV Processing
 
@@ -61,37 +65,48 @@ OMDB_API_KEY=your_key_here
 
 5. Links release to specific episode in `tv_episodes` table
 
-### The Episode Fetching Problem
+### TV Processing Commands
 
-A common issue: Season 1 episodes are fetched when a show is first matched, but when Season 2 releases appear later, those episodes aren't in the database.
+| Command | Description |
+|---------|-------------|
+| `php artisan tv:reprocess-unmatched` | Reprocess all TV releases not matched to any show (videos_id = 0) |
+| `php artisan tv:reprocess-missing-episodes` | Reprocess TV releases with matched shows but missing episodes |
+| `php artisan tv:reprocess` | Reprocess a specific TV release by GUID |
+| `php artisan postprocess:tv-pipeline` | Post process TV releases using pipelined providers |
+| `php artisan nntmux:reset-tv-show` | Reset postprocessing for all releases of a specific show |
 
-**The Solution:** The updated TV processing pipeline now checks:
-- Does this show have ANY episodes in the database?
-- Does this show have episodes for THIS SPECIFIC SEASON?
-- If the season is missing, fetch all episodes again
+### Reprocessing Unmatched Releases
 
-### Manual Episode Refresh
-
-Use the `tv:refresh-episodes` command to manually refresh episode data:
+If you have TV releases that didn't match any show:
 
 ```bash
-# Refresh by video ID
-php artisan tv:refresh-episodes --video-id=12345
+# Reprocess all unmatched TV releases (videos_id = 0)
+php artisan tv:reprocess-unmatched
+```
 
-# Refresh all shows with missing seasons
-php artisan tv:refresh-episodes --missing-seasons
+### Reprocessing Releases with Missing Episodes
 
-# Search by title
-php artisan tv:refresh-episodes --title="Game of Thrones"
+If shows are matched but specific episodes aren't linked:
 
-# Force re-fetch from specific provider
-php artisan tv:refresh-episodes --video-id=12345 --provider=tmdb
+```bash
+# Reprocess releases where show matched but episode didn't (videos_id > 0, tv_episodes_id = 0)
+php artisan tv:reprocess-missing-episodes
+```
 
-# Delete existing episodes and re-fetch fresh
-php artisan tv:refresh-episodes --video-id=12345 --delete-existing
+### Reprocessing a Single Release
 
-# Preview without making changes
-php artisan tv:refresh-episodes --missing-seasons --dry-run
+```bash
+# Reprocess by GUID
+php artisan tv:reprocess --guid=abc123def456
+```
+
+### Resetting a Show for Reprocessing
+
+If a show's data is corrupted or you want to re-fetch everything:
+
+```bash
+# Reset all releases for a specific show
+php artisan nntmux:reset-tv-show --videos_id=12345
 ```
 
 ### Finding Video IDs
@@ -103,20 +118,25 @@ php artisan tinker
 >>> DB::table('videos')->where('title', 'like', '%Show Name%')->get(['id', 'title', 'tmdb', 'tvdb']);
 ```
 
-Or check the `videos` table directly in your database.
+Or via SQL:
 
-### Reprocessing Unmatched Releases
-
-```bash
-# Reprocess all unmatched TV releases
-php artisan nntmux:reprocess-tv
-
-# Reprocess releases for specific category
-php artisan nntmux:reprocess-tv --category=5000
-
-# Limit number of releases to process
-php artisan nntmux:reprocess-tv --limit=1000
+```sql
+SELECT id, title, tmdb, tvdb, tvmaze 
+FROM videos 
+WHERE title LIKE '%Show Name%';
 ```
+
+### Check What Episodes Exist
+
+```sql
+SELECT series AS season, COUNT(*) AS episodes 
+FROM tv_episodes 
+WHERE videos_id = 12345 
+GROUP BY series 
+ORDER BY series;
+```
+
+---
 
 ## Movie Processing
 
@@ -136,24 +156,35 @@ php artisan nntmux:reprocess-tv --limit=1000
    - Poster and backdrop images
    - Genres, runtime, release date
 
-### Reprocessing Movies
+### Movie Processing Commands
+
+| Command | Description |
+|---------|-------------|
+| `php artisan nntmux:fetch-movie` | Force fetch/update movie data for a specific IMDb ID |
+| `php artisan postprocess:guid` | Post process releases by GUID character |
+| `php artisan nntmux:process-adult` | Process adult movie releases |
+
+### Fetching Movie Data
 
 ```bash
-# Reprocess all unmatched movie releases
-php artisan nntmux:reprocess-movies
-
-# Update movie metadata
-php artisan nntmux:update-movies
-
-# Fetch missing movie images
-php artisan nntmux:fetch-movie-images
+# Fetch movie data for specific IMDb ID
+php artisan nntmux:fetch-movie --imdb=tt1234567
 ```
+
+### Post Processing
+
+```bash
+# Run general postprocessing by GUID
+php artisan postprocess:guid
+```
+
+---
 
 ## Troubleshooting
 
 ### Release Not Matching
 
-**Check the release name parsing:**
+**1. Check the release name parsing:**
 
 ```bash
 php artisan tinker
@@ -162,58 +193,73 @@ php artisan tinker
 >>> $parser->parse('Show.Name.S01E05.720p.HDTV.x264-GROUP');
 ```
 
-**Check if show exists in database:**
+**2. Check if show exists in database:**
 
 ```sql
-SELECT * FROM videos WHERE title LIKE '%Show Name%';
+SELECT id, title, tmdb, tvdb FROM videos WHERE title LIKE '%Show Name%';
 ```
 
-**Check API connectivity:**
+**3. Check release status:**
 
-```bash
-php artisan nntmux:test-apis
+```sql
+SELECT id, name, videos_id, tv_episodes_id 
+FROM releases 
+WHERE name LIKE '%Show.Name%' 
+LIMIT 10;
 ```
 
 ### Episodes Missing for Specific Season
 
-1. Find the video ID:
-   ```sql
-   SELECT id, title, tmdb, tvdb FROM videos WHERE title LIKE '%Show Name%';
-   ```
+This is a common issue where Season 1 episodes exist but Season 2/3 don't.
 
-2. Check what episodes exist:
-   ```sql
-   SELECT series, COUNT(*) as episodes 
-   FROM tv_episodes 
-   WHERE videos_id = 12345 
-   GROUP BY series;
-   ```
+**1. Check what seasons exist:**
 
-3. Refresh episodes:
-   ```bash
-   php artisan tv:refresh-episodes --video-id=12345
-   ```
+```sql
+SELECT series AS season, COUNT(*) AS episodes 
+FROM tv_episodes 
+WHERE videos_id = 12345 
+GROUP BY series;
+```
+
+**2. Reprocess releases with missing episodes:**
+
+```bash
+php artisan tv:reprocess-missing-episodes
+```
+
+**3. Or reset the entire show:**
+
+```bash
+php artisan nntmux:reset-tv-show --videos_id=12345
+```
 
 ### Wrong Show Matched
 
 Sometimes a release matches the wrong show (common with short or generic names):
 
-1. Find the release:
-   ```sql
-   SELECT id, name, videos_id FROM releases WHERE name LIKE '%Release.Name%';
-   ```
+**1. Find the release:**
 
-2. Find the correct show:
-   ```sql
-   SELECT id, title FROM videos WHERE title LIKE '%Correct Show%';
-   ```
+```sql
+SELECT id, name, videos_id FROM releases WHERE name LIKE '%Release.Name%';
+```
 
-3. Update the release:
-   ```sql
-   UPDATE releases SET videos_id = correct_id WHERE id = release_id;
-   ```
+**2. Find the correct show:**
 
-4. Or add a regex to improve matching in the admin panel.
+```sql
+SELECT id, title FROM videos WHERE title LIKE '%Correct Show%';
+```
+
+**3. Update the release manually:**
+
+```sql
+UPDATE releases SET videos_id = correct_id, tv_episodes_id = 0 WHERE id = release_id;
+```
+
+**4. Reprocess the release:**
+
+```bash
+php artisan tv:reprocess --guid=<release_guid>
+```
 
 ### German/Foreign Language Shows
 
@@ -222,69 +268,192 @@ Foreign language shows often have issues because:
 - Multiple language versions on providers
 - Year suffixes vs original titles
 
-**Solution:** Check TMDB directly for the correct show ID, then:
+**Solution:** 
 
-```bash
-php artisan tinker
->>> DB::table('videos')->updateOrInsert(
-...     ['tmdb' => 12345],
-...     ['title' => 'Correct Title', 'source' => 1]
-... );
-```
+1. Search TMDB directly for the correct show ID
+2. Check if the show exists locally with a different name:
+   ```sql
+   SELECT * FROM videos WHERE tmdb = <tmdb_id>;
+   ```
+3. If needed, manually add or update the show
 
 ### API Rate Limiting
 
 If you're hitting API rate limits:
 
-1. **TMDB:** 50 requests/second (usually not an issue)
-2. **TVDB:** Varies by subscription
-3. **TVMaze:** No official limit but be respectful
+- **TMDB:** 50 requests/second (usually not an issue)
+- **TVDB:** Varies by subscription level
+- **TVMaze:** No official limit but be respectful
 
-Reduce processing speed in tmux settings or add delays in the scheduler.
+**Solutions:**
+- Reduce tmux processing threads
+- Add delays between API calls in scheduler
+- Use multiprocessing commands with lower thread counts
+
+---
 
 ## Database Schema
 
 ### Key Tables
 
 **videos** - TV show metadata
-```
-id, title, type, source, tmdb, tvdb, tvmaze, trakt, 
-imdb, summary, started, finished
+```sql
+id              -- Internal ID
+title           -- Show title
+type            -- 0 = TV, 1 = Film
+source          -- Provider source
+tmdb            -- TMDB ID
+tvdb            -- TVDB ID  
+tvmaze          -- TVMaze ID
+trakt           -- Trakt ID
+imdb            -- IMDB ID
+summary         -- Show description
+started         -- First air date
+finished        -- Last air date (if ended)
 ```
 
 **tv_episodes** - Episode information
-```
-id, videos_id, series (season), episode, se_complete,
-title, summary, firstaired, tmdb, tvdb
+```sql
+id              -- Internal ID
+videos_id       -- FK to videos table
+series          -- Season number
+episode         -- Episode number
+se_complete     -- Formatted string (S01E05)
+title           -- Episode title
+summary         -- Episode description
+firstaired      -- Air date
+tmdb            -- TMDB episode ID
+tvdb            -- TVDB episode ID
 ```
 
 **movieinfo** - Movie metadata
-```
-id, imdbid, tmdbid, title, year, rating, plot,
-tagline, genre, director, actors, cover, backdrop
+```sql
+id              -- Internal ID
+imdbid          -- IMDB ID
+tmdbid          -- TMDB ID
+title           -- Movie title
+year            -- Release year
+rating          -- Rating value
+plot            -- Movie description
+tagline         -- Movie tagline
+genre           -- Genres
+director        -- Director name
+actors          -- Cast list
+cover           -- Poster image flag
+backdrop        -- Backdrop image flag
 ```
 
 **releases** - Links to metadata
+```sql
+id              -- Release ID
+name            -- Release name
+guid            -- Unique identifier
+videos_id       -- FK to videos (TV shows)
+tv_episodes_id  -- FK to tv_episodes
+movieinfo_id    -- FK to movieinfo
+imdbid          -- IMDB ID (for movies)
+categories_id   -- Category
 ```
-id, name, videos_id, tv_episodes_id, movieinfo_id,
-categories_id, ...
-```
+
+---
 
 ## Best Practices
 
-1. **Keep API keys current** - Expired keys cause silent failures
+### 1. Keep API Keys Current
 
-2. **Run periodic refreshes** - New episodes are added to shows regularly
-   ```bash
-   # Add to cron weekly
-   php artisan tv:refresh-episodes --missing-seasons
-   ```
+Expired or invalid keys cause silent failures. Test periodically:
 
-3. **Monitor logs** - Watch for API errors
-   ```bash
-   tail -f storage/logs/laravel.log | grep -i "tv\|movie\|tmdb\|tvdb"
-   ```
+```bash
+# Check in tinker if keys work
+php artisan tinker
+>>> config('nntmux_api.tmdb_key');
+```
 
-4. **Use local caching** - NNTmux caches metadata to reduce API calls
+### 2. Run Periodic Reprocessing
 
-5. **Handle anime separately** - Anime often uses different naming (absolute numbering vs S01E01)
+New episodes are added to shows regularly. Schedule weekly:
+
+```bash
+# Add to cron
+0 3 * * 0 cd /var/www/nntmux && php artisan tv:reprocess-missing-episodes >> /dev/null 2>&1
+```
+
+### 3. Monitor Logs
+
+Watch for API errors:
+
+```bash
+tail -f storage/logs/laravel.log | grep -iE "tv|movie|tmdb|tvdb|api"
+```
+
+### 4. Handle Anime Separately
+
+Anime often uses absolute numbering (Episode 150) instead of S01E01 format. NNTmux has specific anime handling:
+
+```bash
+# Refresh anime data
+php artisan anime:refresh
+
+# Populate AniList data
+php artisan nntmux:populate-anidb
+```
+
+### 5. Use Multiprocessing for Large Batches
+
+For reprocessing many releases:
+
+```bash
+# Use multiprocessing for better performance
+php artisan multiprocessing:postprocess
+```
+
+---
+
+## Common Queries
+
+### Find Unmatched TV Releases
+
+```sql
+SELECT COUNT(*) 
+FROM releases r
+JOIN categories c ON r.categories_id = c.id
+WHERE c.parentid = 5000  -- TV category
+AND r.videos_id = 0;
+```
+
+### Find Releases with Missing Episodes
+
+```sql
+SELECT COUNT(*) 
+FROM releases r
+JOIN categories c ON r.categories_id = c.id
+WHERE c.parentid = 5000
+AND r.videos_id > 0 
+AND r.tv_episodes_id = 0;
+```
+
+### Find Shows Missing Seasons
+
+```sql
+SELECT v.id, v.title, 
+       GROUP_CONCAT(DISTINCT te.series ORDER BY te.series) as seasons_in_db,
+       COUNT(DISTINCT r.id) as release_count
+FROM videos v
+JOIN releases r ON r.videos_id = v.id
+LEFT JOIN tv_episodes te ON te.videos_id = v.id
+WHERE r.tv_episodes_id = 0
+GROUP BY v.id, v.title
+HAVING release_count > 5
+ORDER BY release_count DESC
+LIMIT 20;
+```
+
+### Find Unmatched Movies
+
+```sql
+SELECT COUNT(*) 
+FROM releases r
+JOIN categories c ON r.categories_id = c.id
+WHERE c.parentid = 2000  -- Movie category
+AND (r.imdbid IS NULL OR r.imdbid = '');
+```
