@@ -51,17 +51,9 @@ NNTmux is a modern Usenet indexer built on Laravel 12, designed for high perform
 git clone https://github.com/NNTmux/newznab-tmux.git
 cd newznab-tmux
 
-# Install dependencies
-composer install --no-dev --optimize-autoloader
-npm install && npm run build
-
 # Configure environment
 cp .env.example .env
-php artisan key:generate
 nano .env  # Edit with your settings
-
-# Setup database
-php artisan migrate
 
 # Run installer
 php artisan nntmux:install
