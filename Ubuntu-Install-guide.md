@@ -469,19 +469,6 @@ git clone https://github.com/NNTmux/newznab-tmux.git nntmux
 cd nntmux
 ```
 
-Install PHP dependencies:
-
-```bash
-composer install --no-dev --optimize-autoloader
-```
-
-Install frontend dependencies:
-
-```bash
-npm install
-npm run build
-```
-
 ---
 
 ## Step 11: Configure NNTmux
@@ -567,7 +554,6 @@ sudo chmod -R 775 /var/www/nntmux/public
 ### Run Installation
 
 ```bash
-php artisan key:generate
 php artisan nntmux:install
 ```
 
