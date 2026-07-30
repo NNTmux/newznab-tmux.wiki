@@ -579,7 +579,7 @@ sudo apt install -y manticore manticore-columnar-lib
 Copy configuration:
 
 ```bash
-sudo cp /var/www/nntmux/misc/manticoresearch/manticore.conf /etc/manticoresearch/manticore.conf
+sudo cp /var/www/nntmux/config/manticore.conf /etc/manticoresearch/manticore.conf
 ```
 
 Create directories:
