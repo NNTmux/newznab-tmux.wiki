@@ -53,6 +53,8 @@ php artisan tmux:attach
 php artisan tmux:monitor
 ```
 
+The main monitor shows `yEnc Decoder:` below `Postprocess:`. See [RapidYenc](RapidYenc#confirm-the-selected-decoder-in-tmux) for building the native library and interpreting this status.
+
 ### Tmux Keyboard Shortcuts
 
 Once attached to tmux:

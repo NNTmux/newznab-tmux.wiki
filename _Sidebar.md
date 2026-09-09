@@ -11,6 +11,7 @@
 
 ### Features
 * [TV & Movie Processing](TV-Movie-Processing)
+* [RapidYenc](RapidYenc)
 * [IRC Pre Channels](IRC-Pre-Channels)
 * [Email Queue](Email-queue)
 * [Maintenance Mode](Maintenance-mode)

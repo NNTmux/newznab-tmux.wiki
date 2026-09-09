@@ -18,6 +18,7 @@ NNTmux is a modern Usenet indexer built on Laravel 12, designed for high perform
 
 ### Features
 - [TV & Movie Processing](TV-Movie-Processing) - How metadata matching works
+- [RapidYenc](RapidYenc) - Native yEnc decoding, setup and tmux status
 - [IRC Pre Channels](IRC-Pre-Channels) - Pre-scraping configuration
 - [Laravel Horizon](Laravel-Horizon) - Queue management dashboard
 

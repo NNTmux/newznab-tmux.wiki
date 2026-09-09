@@ -49,6 +49,10 @@ NNTP_USERNAME_A=backup_username
 NNTP_PASSWORD_A=backup_password
 ```
 
+### yEnc Decoding
+
+See [RapidYenc configuration](RapidYenc#configuration) for `YENC_DECODER`, the default native library location, `YENC_NATIVE_LIBRARY` overrides and PHP fallback.
+
 ### API Keys
 
 These keys are used for fetching metadata about releases.
