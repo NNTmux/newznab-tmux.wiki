@@ -20,6 +20,8 @@ While MySQL 8+ works, MariaDB 10.6+ is recommended for:
 
 ## Key Configuration Settings
 
+For concurrent header ingestion/backfill, see [transaction isolation and lock contention](#table-locks-during-processing) before changing server defaults.
+
 Create a custom configuration file:
 
 ```bash
@@ -297,15 +299,50 @@ Or configure shorter retention in `config/pulse.php`.
 
 ### Table Locks During Processing
 
-If you see lock wait timeouts:
+For MariaDB-backed NNTmux installations running binary ingestion, backfill, and release processing concurrently, **test `READ-COMMITTED` as a contention-reduction setting**. It can reduce gap-lock contention compared with the default `REPEATABLE-READ`; it is not a guarantee that all lock waits or deadlocks disappear.
+
+[Issue #1874](https://github.com/NNTmux/newznab-tmux/issues/1874) reports fewer header-storage rollbacks on MariaDB 11.4.13 after this change, but the longer retries in [PR #1872](https://github.com/NNTmux/newznab-tmux/pull/1872) were applied at the same time. Treat that result as a workload-specific observation, not an isolated benchmark or a promised error rate.
+
+#### Understand the trade-offs
+
+- `READ-COMMITTED` takes a new snapshot for each consistent read. Successive reads within a transaction can therefore see newly committed changes or rows. Review any other applications sharing the database server before changing its global default. See [MariaDB transaction isolation](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction).
+- Gap locks still apply to foreign-key and duplicate-key checks. NNTmux's header tables have these constraints and its ingestion code uses upserts, so contention remains possible. The report does not include a deadlock trace proving which locks caused the failures. See [MySQL's InnoDB isolation and locking behavior](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html).
+- **If binary logging is enabled, use row-based logging (`binlog_format=ROW`)** and check replication/backup compatibility before changing formats. Do not disable binary logging to avoid this requirement. See [MariaDB's logging requirement for READ COMMITTED](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction#read-committed).
+- Keep durability settings separate from isolation tuning. `READ-COMMITTED` does not require changing `innodb_flush_log_at_trx_commit` or `sync_binlog`. In particular, the `innodb_flush_log_at_trx_commit=2` examples above trade crash durability for throughput and can lose recent committed transactions on an OS/power failure. See [MariaDB's flush-at-commit documentation](https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-system-variables#innodb_flush_log_at_trx_commit).
+
+#### Configure and verify
+
+For a database server dedicated to NNTmux, add this to its loaded server option file (for example, `/etc/mysql/mariadb.conf.d/99-nntmux.cnf` on Debian/Ubuntu):
 
 ```ini
-# Increase lock wait timeout
-innodb_lock_wait_timeout = 120
-
-# Or use READ COMMITTED isolation
+[mysqld]
 transaction-isolation = READ-COMMITTED
+
+# Include this when binary logging is enabled:
+# binlog_format = ROW
 ```
+
+This is a database-server setting, not an NNTmux `.env` setting. In Docker, persist the option file in the database container's configuration mount. Record the previous settings, schedule the database restart, then restart/reconnect NNTmux's long-running workers. A runtime `SET GLOBAL` change alone is not persistent and does not alter existing sessions.
+
+Verify using a **new connection to the same database server NNTmux uses**:
+
+```sql
+SELECT VERSION();
+SHOW GLOBAL VARIABLES
+    WHERE Variable_name IN ('transaction_isolation', 'tx_isolation');
+SHOW SESSION VARIABLES
+    WHERE Variable_name IN ('transaction_isolation', 'tx_isolation');
+SHOW GLOBAL VARIABLES
+    WHERE Variable_name IN ('log_bin', 'binlog_format');
+```
+
+The isolation value should be `READ-COMMITTED`. MariaDB 10.6/10.11 expose `tx_isolation`; MariaDB 11.1.1+ adds `transaction_isolation` and deprecates the old name. MySQL 8 uses `transaction_isolation`. These `SHOW` queries tolerate an unavailable variable name. A session override can differ from the global default, so check the effective NNTmux connection too if you customize connection initialization. See [MariaDB variable names](https://mariadb.com/docs/server/server-management/variables-and-modes/server-system-variables#transaction_isolation) and [MySQL transaction_isolation](https://dev.mysql.com/doc/refman/8.4/en/server-system-variables.html#sysvar_transaction_isolation).
+
+#### If contention continues
+
+Use a version containing PR #1872 and retain transaction retries. Compare rollback frequency, processing throughput, and release/NZB completeness under similar load before and after the isolation change. Inspect `SHOW ENGINE INNODB STATUS\G` for the latest deadlock, and review worker concurrency, transaction/chunk size, and indexes. Raising `innodb_lock_wait_timeout` only allows longer waits; with deadlock detection enabled, it does not fix detected deadlocks. See [MariaDB lock-wait timeout](https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-system-variables#innodb_lock_wait_timeout).
+
+If the workload regresses, restore the previous isolation setting in the option file and repeat the restart/reconnection and verification steps. Restore any logging-format change only after checking replication and backup requirements.
 
 ### Memory Issues
 
