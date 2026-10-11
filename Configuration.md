@@ -187,7 +187,7 @@ Current routes are:
 
 Use these validated pages rather than old instructions to edit a generic `settings` table. For example, post-processing threads are typed fields such as `post_threads`, `post_threads_non`, `post_threads_amazon` and `nfo_threads`. Generic environment keys such as `PROCESS_NFO`, `PROCESS_VIDEOS`, `MAX_RELEASES_PROCESS`, `MAX_HEADERS_DOWNLOAD` and `RETENTION_DAYS` do not control these settings.
 
-`STREAM_FORK_OUTPUT=true` streams child-process output instead of buffering it per batch. `NN_MULTIPROCESSING_MAX_CHILD_TIME` bounds child runtime. See [Postprocessing](Postprocessing) for concurrency, batch limits and safe reprocessing.
+Additional-processing children always stream output. `STREAM_FORK_OUTPUT=true` also enables streaming for other post-processing types that otherwise buffer it per batch. `NN_MULTIPROCESSING_MAX_CHILD_TIME` bounds child runtime. See [Postprocessing](Postprocessing) for concurrency, batch limits and safe reprocessing.
 
 The collections/binaries/parts pipeline also reads `CBP_HEADER_CHUNK_SIZE`, `CBP_SQL_CHUNK_SIZE`, `CBP_RECONCILE_BATCH_SIZE` and `CBP_NZB_STREAM_ROWS`. Treat these as workload tuning controls. Leave `CBP_STORAGE_MIGRATION_EXECUTE=false` during normal operation; it is an explicit maintenance migration opt-in.
 
