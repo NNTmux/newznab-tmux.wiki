@@ -1,459 +1,230 @@
 # TV & Movie Processing
 
-NNTmux automatically matches releases to TV shows and movies using multiple metadata providers. This guide explains how the system works and how to troubleshoot issues.
+NNTmux matches release names to local metadata and external providers. TV and movies use different lookup paths; enabling one provider does not make it the first source for both.
 
-## Overview
+This page describes `master` at [b105320](https://github.com/NNTmux/newznab-tmux/tree/b10532027a5f6e9a38e1cb56c004d706f6f94b96). For the full processing flow, books/music, and worker configuration, see [Postprocessing](Postprocessing).
 
-The TV and movie processing pipeline:
+## Configuration
 
-1. **Release Creation:** A release is created from collected Usenet headers
-2. **Name Parsing:** The release name is parsed to extract show/movie name, season, episode, year, etc.
-3. **Provider Lookup:** The system queries configured providers (TMDB, TVDB, TVMaze, Trakt)
-4. **Matching:** The release is matched to a known show/movie in the database
-5. **Episode Fetching:** For TV, episode information is downloaded if not already cached
-6. **Metadata Storage:** Information is stored locally for future releases
+### Processing settings
 
-## Metadata Providers
+Use **Admin → Settings → Metadata** (`/admin/settings/metadata`):
 
-### Provider Priority
+| Setting | Purpose | Default |
+| --- | --- | --- |
+| `tv_lookup` | TV lookup mode | `1` |
+| `movie_lookup` (Process Movies) | Movie lookup mode | `1` |
+| `max_tv_processed` | TV batch limit | `75` |
+| `max_movies_processed` | Movie batch limit | `100` |
+| `movie_language` | Movie metadata language | `en` |
 
-NNTmux queries providers in this order:
+Lookup modes are `0` = disabled, `1` = all eligible releases, and `2` = renamed eligible releases only. “All” does not mean that already matched or failed releases are automatically reset.
 
-1. **TMDB (The Movie Database)** - Primary source for both movies and TV
-2. **TVDB (TheTVDB)** - Fallback for TV shows
-3. **TVMaze** - Additional TV metadata and scheduling
-4. **Trakt** - User ratings and social features
-5. **OMDB/IMDB** - Legacy movie data and ratings
+These values are stored in the typed `metadata_configurations` table. Names such as `lookuptv`, `lookupimdb`, and `maximdbprocessed` belong to older configuration layouts; do not create those keys as a way to configure this version.
 
-### Configuring API Keys
+For tmux processing, the **TV, Anime and Movie Panes** setting (`post_non_mode`) under `/admin/settings/tmux` must also be enabled. The per-media lookup setting still applies. Configure worker concurrency under `/admin/settings/post-processing` rather than treating API credentials as worker settings.
 
-All API keys are configured in your `.env` file:
+Sources: [settings catalog](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Support/Configuration/SettingsPageCatalog.php#L20-L34), [metadata defaults](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Support/Configuration/MetadataConfigurationData.php#L12-L52), [lookup modes](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Enums/LookupMode.php#L7-L19), [pane prerequisites](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Support/Configuration/SettingsPageCatalog.php#L213-L225).
 
-```env
-TMDB_API_KEY=your_key_here
-TVDB_API_KEY=your_key_here
-TRAKT_CLIENT_ID=your_key_here
-TRAKT_CLIENT_SECRET=your_secret_here
-OMDB_API_KEY=your_key_here
+### Provider credentials
+
+Use the exact `.env` names below. Values shown are placeholders, not working credentials.
+
+```dotenv
+TMDB_APIKEY=your_tmdb_key
+TVDB_APIKEY=your_tvdb_key
+TVDB_PIN=your_tvdb_pin
+TRAKTTV_APIKEY=your_trakt_client_id
+OMDB_APIKEY=your_omdb_key
+FANARTTV_APIKEY=your_fanart_key
 ```
 
-### Getting API Keys
+| Provider | Laravel configuration | Notes |
+| --- | --- | --- |
+| TMDB | `tmdb.api_key` | TV and movie metadata |
+| TVDB | `tvdb.api_key`, `tvdb.user_pin` | This integration checks for an API key and a non-null PIN; otherwise it operates in local mode |
+| TVMaze | No API-key setting in this integration | Public TV lookup client |
+| Trakt | `nntmux_api.trakttv_api_key` | Public metadata uses the application client ID; OAuth tokens and a client secret are not required |
+| OMDb | `nntmux_api.omdb_api_key` | Movie search and enrichment |
+| Fanart.tv | `nntmux_api.fanarttv_api_key` | Artwork enrichment |
 
-| Service | URL | Purpose |
-|---------|-----|---------|
-| TMDB | https://www.themoviedb.org/settings/api | Movies & TV (Primary) |
-| TVDB | https://thetvdb.com/dashboard/account/apikey | TV Shows (Fallback) |
-| Trakt | https://trakt.tv/oauth/applications | User ratings |
-| OMDB | https://www.omdbapi.com/apikey.aspx | Movie ratings |
+`TMDB_API_KEY`, `TVDB_API_KEY`, `TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`, and `OMDB_API_KEY` are not the names read by these integrations.
 
----
+Optional IMDb sources use `IMDB_SCRAPER_ENABLED=true` and `IMDBAPI_DEV_ENABLED=true`. IMDb scraping has a WAF backoff controlled by `IMDB_SCRAPER_BLOCK_BACKOFF_MINUTES` (default `60`). These are separate switches: disabling HTML scraping does not itself disable the by-ID imdbapi.dev fallback. Provider availability and successful authentication are separate checks; a populated key is not proof that it works.
 
-## TV Processing
+If Laravel configuration is cached, rebuild it after changing `.env` using your deployment's normal workflow (`php artisan config:cache`), and restart long-lived processes as needed. Never paste credentials or full configuration dumps into an issue.
 
-### How TV Matching Works
+Sources: [TMDB configuration](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/config/tmdb.php#L8-L29), [TVDB configuration](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/config/tvdb.php#L3-L9), [other provider configuration](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/config/nntmux_api.php#L3-L19), [source availability checks](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Support/MetadataSources.php#L54-L77), [TVDB local-mode fallback](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TvProcessing/Providers/TvdbProvider.php#L518-L535), [TVMaze client](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TvProcessing/Providers/TvMazeProvider.php#L18-L42), [Trakt metadata authentication](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TraktService.php#L15-L58).
 
-1. Release name is parsed: `Show.Name.S01E05.720p.HDTV.x264-GROUP`
-   - Show: "Show Name"
-   - Season: 1
-   - Episode: 5
+## TV processing
 
-2. System searches local `videos` table for the show
+### Matching and provider order
 
-3. If not found locally, queries TMDB/TVDB/TVMaze APIs
+The release's `searchname` is parsed for the series name, season/episode or airdate. NNTmux tries local data first, then external providers in this order:
 
-4. Once matched, fetches all episodes for the show
+1. Local database
+2. TVDB
+3. TVMaze
+4. TMDB
+5. Trakt
 
-5. Links release to specific episode in `tv_episodes` table
+The regular `TvProcessor` and the Laravel reprocessing pipeline both use that provider order. The Laravel pipeline parses first and stops further lookup after a match. Trakt is a metadata fallback here, not a requirement to sync a user's Trakt account.
 
-### TV Processing Commands
+Show metadata is stored in `videos`, episode metadata in `tv_episodes`, and the release links are `videos_id` and `tv_episodes_id`. Providers reuse locally stored episodes and can fetch missing episode data. A matched full-season release can legitimately have `tv_episodes_id = 0`; it is not necessarily a failed episode lookup.
 
-| Command | Description |
-|---------|-------------|
-| `php artisan tv:reprocess-unmatched` | Reprocess all TV releases not matched to any show (videos_id = 0) |
-| `php artisan tv:reprocess-missing-episodes` | Reprocess TV releases with matched shows but missing episodes |
-| `php artisan tv:reprocess` | Reprocess a specific TV release by GUID |
-| `php artisan postprocess:tv-pipeline` | Post process TV releases using pipelined providers |
-| `php artisan nntmux:reset-tv-show` | Reset postprocessing for all releases of a specific show |
+Sources: [regular provider order](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TvProcessor.php#L179-L192), [Laravel pipeline construction](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TvProcessing/TvProcessingPipeline.php#L282-L294), [priority sorting](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TvProcessing/TvProcessingPipeline.php#L52-L61), [full-season and episode handling](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TvProcessing/Pipes/TvdbPipe.php#L136-L188).
 
-### Reprocessing Unmatched Releases
+### Regular processing commands
 
-If you have TV releases that didn't match any show:
+Run commands from the NNTmux application directory. Choose one processing route; do not start duplicate manual workers over active tmux work without planning for the extra load.
 
 ```bash
-# Reprocess all unmatched TV releases (videos_id = 0)
-php artisan tv:reprocess-unmatched
+# TV processing entry point using the configured lookup mode
+php artisan update:postprocess tv
+
+# Multiprocess TV dispatch
+php artisan multiprocessing:postprocess tv
+
+# Process only the GUID bucket beginning with a
+php artisan postprocess:guid tv a
+
+# Explicit Laravel pipeline for that GUID bucket
+php artisan postprocess:tv-pipeline a --mode=laravel
 ```
 
-### Reprocessing Releases with Missing Episodes
+`update:postprocess tv` delegates to multiprocessing when no bucket is supplied. Use a GUID-bucket command for a single bucket worker.
 
-If shows are matched but specific episodes aren't linked:
+A GUID bucket is one lowercase character `a`–`f` or `0`–`9`, not a full release GUID. `postprocess:tv-pipeline` requires that bucket and accepts `--mode=pipeline` (default), `--mode=parallel`, or `--mode=laravel`. The first two select `TvProcessor`; `laravel` selects `TvProcessingPipeline`. Omit the optional positional `renamed` argument to use the configured lookup mode; the underlying TV processors interpret numeric modes `0`, `1`, and `2`.
+
+Sources: [entry-point command](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/UpdatePostProcess.php#L20-L85), [TV dispatch behavior](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/PostProcessService.php#L209-L225), [multiprocess command](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/ProcessPostProcess.php#L17-L68), [GUID command](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/PostProcessGuid.php#L25-L75), [pipeline modes](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/PostProcessTvPipeline.php#L19-L60).
+
+### Targeted reprocessing
+
+These commands write metadata or release associations unless `--dry-run` is specified. Start with a small preview or a single release.
+
+| Command | Arguments/options | Selection and effect |
+| --- | --- | --- |
+| `tv:reprocess GUID` | `--reset`, `--debug` | One full release GUID; `--reset` clears its show/episode association before lookup |
+| `tv:reprocess-unmatched` | `--limit=0`, `--dry-run`, `--debug`, `--sleep=0` | TV-category releases with `videos_id = 0` |
+| `tv:reprocess-missing-episodes` | `--limit=0`, `--video-id=ID`, `--dry-run`, `--debug`, `--sleep=0` | TV-category releases with `videos_id > 0` and `tv_episodes_id = 0` |
+| `nntmux:reset-tv-show VIDEO_ID` | `--dry-run` | Clears `videos_id` and `tv_episodes_id` for TV releases linked to that local show, then updates their search entries |
+
+For the batch reprocessing commands, `--limit=0` means unlimited and `--sleep` is milliseconds between releases. The single-release GUID and reset-show video ID are positional arguments, not `--guid` or `--videos_id` options.
 
 ```bash
-# Reprocess releases where show matched but episode didn't (videos_id > 0, tv_episodes_id = 0)
-php artisan tv:reprocess-missing-episodes
+# Preview a bounded unmatched batch, then process it
+php artisan tv:reprocess-unmatched --dry-run --limit=100
+php artisan tv:reprocess-unmatched --limit=100 --sleep=250
+
+# Preview missing episodes for one local show, then process
+php artisan tv:reprocess-missing-episodes --video-id=12345 --dry-run --limit=100
+php artisan tv:reprocess-missing-episodes --video-id=12345 --limit=100 --sleep=250
+
+# Inspect parsed information while reprocessing one release
+php artisan tv:reprocess REPLACE_WITH_FULL_GUID --debug
 ```
 
-### Reprocessing a Single Release
+`--debug` is diagnostic output, not a dry run. Review the final association in the command output. Missing-episode batches can include full-season releases; those may correctly remain without an individual episode ID.
+
+If a complete association reset is intentional:
 
 ```bash
-# Reprocess by GUID
-php artisan tv:reprocess --guid=abc123def456
+php artisan nntmux:reset-tv-show 12345 --dry-run
+# After reviewing the count and taking an appropriate backup:
+php artisan nntmux:reset-tv-show 12345
+php artisan update:postprocess tv
 ```
 
-### Resetting a Show for Reprocessing
+Resetting a show only clears release associations. It does not delete the `videos` row, clear the episode database, or guarantee fresh external metadata; local matching may select the same show again.
 
-If a show's data is corrupted or you want to re-fetch everything:
+Sources: [single-release reprocessing](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/ReprocessTvRelease.php#L19-L82), [unmatched selection](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/ReprocessUnmatchedTvReleases.php#L20-L57), [missing-episode selection](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/ReprocessMissingEpisodes.php#L24-L70), [reset-show implementation](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/NntmuxResetTvShowPostProcessing.php#L21-L83).
+
+## Movie processing
+
+### Identification and enrichment are different steps
+
+To identify a release's IMDb ID, `MovieService` tries:
+
+1. Local movie database
+2. IMDb title search, when scraping is enabled
+3. OMDb
+4. Trakt
+5. TMDB
+
+Once an IMDb ID is known, `updateMovieInfo()` fetches data from TMDB, IMDb, Trakt, and OMDb and combines the available fields. Artwork has its own fallback order: Fanart.tv, TMDB, IMDb, OMDb, then iTunes. Consequently, “TMDB first for every movie lookup” is not an accurate description.
+
+For IMDb metadata by ID, the scraper can fall back to imdbapi.dev when enabled. That fallback is not an extra title-search stage in the list above.
+
+Sources: [movie identification order](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/MovieService.php#L1079-L1097), [metadata/artwork enrichment](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/MovieService.php#L331-L458), [IMDb by-ID fallback](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/ImdbScraper.php#L123-L189).
+
+### Movie commands
 
 ```bash
-# Reset all releases for a specific show
-php artisan nntmux:reset-tv-show --videos_id=12345
+# Single-process movie batch; note plural movies here
+php artisan update:postprocess movies
+
+# Multiprocess movie dispatch
+php artisan multiprocessing:postprocess mov
+
+# One GUID bucket; note singular movie here
+php artisan postprocess:guid movie a
+
+# Fetch/update local metadata for a known IMDb ID
+php artisan nntmux:fetch-movie tt1234567
 ```
 
-### Finding Video IDs
+`nntmux:fetch-movie` accepts an IMDb ID with or without `tt` as a positional argument. It clears selected per-movie caches and updates the local movie metadata; it does not take a release GUID or rematch every failed release. It has no `--dry-run` option.
 
-To find a show's video ID:
+Sources: [command type mappings](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/UpdatePostProcess.php#L20-L85), [fetch-movie behavior](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/FetchMovieByImdb.php#L18-L59).
+
+### Check suspicious existing movie matches
 
 ```bash
-php artisan tinker
->>> DB::table('videos')->where('title', 'like', '%Show Name%')->get(['id', 'title', 'tmdb', 'tvdb']);
+# Preview comparisons against local movie metadata
+php artisan movie:reverify-matches --dry-run --limit=100
+
+# After reviewing the results, reset associations judged mismatched
+php artisan movie:reverify-matches --limit=100
+php artisan update:postprocess movies
 ```
 
-Or via SQL:
+The command compares the release's parsed title/year with its local movie metadata. Without `--dry-run`, it sets `imdbid` and `movieinfo_id` to `NULL` for detected mismatches and synchronizes the search index. Unparseable names are skipped. A missing local movie row is not flagged as a mismatch, so zero mismatches is not proof of complete metadata coverage. This is not a refresh of every external provider or a requeue of all failed movie lookups.
+
+Sources: [reverify command](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/MovieReverifyMatches.php#L15-L86), [local verification](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/MovieService.php#L1513-L1543).
+
+## Troubleshooting safely
+
+1. Check the metadata lookup mode and, for tmux, the relevant pane setting. Confirm the release has the expected category and a readable `searchname`.
+2. Review provider-availability messages and API errors in your configured Laravel logs. Missing credentials, authentication failures, no match, and rate limits are different failures.
+3. Inspect one release before resetting a whole category. Use the targeted commands above; an ordinary processing batch does not necessarily select already attempted failures.
+4. Reduce batch size/concurrency if provider errors or throttling appear. Do not assume a universal request limit or repeatedly clear cooldown caches. The Trakt client already implements throttling and 429 handling, and IMDb scraping maintains a WAF backoff.
+5. Recheck associations and search results after the operation. A command completing does not prove every release matched.
+
+### Read-only inspection
+
+Replace the example GUID or video ID before running these queries against your database:
 
 ```sql
-SELECT id, title, tmdb, tvdb, tvmaze 
-FROM videos 
+SELECT id, guid, searchname, categories_id, isrenamed,
+       videos_id, tv_episodes_id, imdbid, movieinfo_id
+FROM releases
+WHERE guid = 'REPLACE_WITH_FULL_GUID';
+
+SELECT id, title, tmdb, tvdb, tvmaze, trakt
+FROM videos
 WHERE title LIKE '%Show Name%';
-```
 
-### Check What Episodes Exist
-
-```sql
-SELECT series AS season, COUNT(*) AS episodes 
-FROM tv_episodes 
-WHERE videos_id = 12345 
-GROUP BY series 
+SELECT series AS season, COUNT(*) AS episodes
+FROM tv_episodes
+WHERE videos_id = 12345
+GROUP BY series
 ORDER BY series;
 ```
 
----
+For movies, `imdbid IS NULL` and the legacy values `'0'`, `'0000000'`, and `'00000000'` mean pending lookup. An empty string means lookup was attempted and failed, so it is not selected by ordinary movie processing. Do not count all of these as the same backlog state.
 
-## Movie Processing
+For TV, `videos_id = 0` means no show association; negative `tv_episodes_id` values are also used as provider-stage markers in the regular processor. `videos_id > 0` with `tv_episodes_id = 0` can mean an episode needs another lookup or a valid full-season match. Use a targeted preview to understand the affected rows.
 
-### How Movie Matching Works
+Avoid blanket SQL updates or deleting cached show/episode data as a first troubleshooting step. `nntmux:resetpp` has no dry-run option and its TV/movie reset paths are restricted to the local application environment; do not change `APP_ENV` to bypass that restriction on a production installation.
 
-1. Release name is parsed: `Movie.Name.2023.1080p.BluRay.x264-GROUP`
-   - Title: "Movie Name"
-   - Year: 2023
-
-2. System searches local `movieinfo` table
-
-3. If not found, queries TMDB (primary) or OMDB
-
-4. Stores movie metadata including:
-   - Plot, cast, director
-   - Ratings (IMDB, TMDB, Metacritic)
-   - Poster and backdrop images
-   - Genres, runtime, release date
-
-### Movie Processing Commands
-
-| Command | Description |
-|---------|-------------|
-| `php artisan nntmux:fetch-movie` | Force fetch/update movie data for a specific IMDb ID |
-| `php artisan postprocess:guid` | Post process releases by GUID character |
-| `php artisan nntmux:process-adult` | Process adult movie releases |
-
-### Fetching Movie Data
-
-```bash
-# Fetch movie data for specific IMDb ID
-php artisan nntmux:fetch-movie --imdb=tt1234567
-```
-
-### Post Processing
-
-```bash
-# Run general postprocessing by GUID
-php artisan postprocess:guid
-```
-
----
-
-## Troubleshooting
-
-### Release Not Matching
-
-**1. Check the release name parsing:**
-
-```bash
-php artisan tinker
->>> use Blacklight\processing\tv\TvParser;
->>> $parser = new TvParser();
->>> $parser->parse('Show.Name.S01E05.720p.HDTV.x264-GROUP');
-```
-
-**2. Check if show exists in database:**
-
-```sql
-SELECT id, title, tmdb, tvdb FROM videos WHERE title LIKE '%Show Name%';
-```
-
-**3. Check release status:**
-
-```sql
-SELECT id, name, videos_id, tv_episodes_id 
-FROM releases 
-WHERE name LIKE '%Show.Name%' 
-LIMIT 10;
-```
-
-### Episodes Missing for Specific Season
-
-This is a common issue where Season 1 episodes exist but Season 2/3 don't.
-
-**1. Check what seasons exist:**
-
-```sql
-SELECT series AS season, COUNT(*) AS episodes 
-FROM tv_episodes 
-WHERE videos_id = 12345 
-GROUP BY series;
-```
-
-**2. Reprocess releases with missing episodes:**
-
-```bash
-php artisan tv:reprocess-missing-episodes
-```
-
-**3. Or reset the entire show:**
-
-```bash
-php artisan nntmux:reset-tv-show --videos_id=12345
-```
-
-### Wrong Show Matched
-
-Sometimes a release matches the wrong show (common with short or generic names):
-
-**1. Find the release:**
-
-```sql
-SELECT id, name, videos_id FROM releases WHERE name LIKE '%Release.Name%';
-```
-
-**2. Find the correct show:**
-
-```sql
-SELECT id, title FROM videos WHERE title LIKE '%Correct Show%';
-```
-
-**3. Update the release manually:**
-
-```sql
-UPDATE releases SET videos_id = correct_id, tv_episodes_id = 0 WHERE id = release_id;
-```
-
-**4. Reprocess the release:**
-
-```bash
-php artisan tv:reprocess --guid=<release_guid>
-```
-
-### German/Foreign Language Shows
-
-Foreign language shows often have issues because:
-- Different naming conventions
-- Multiple language versions on providers
-- Year suffixes vs original titles
-
-**Solution:** 
-
-1. Search TMDB directly for the correct show ID
-2. Check if the show exists locally with a different name:
-   ```sql
-   SELECT * FROM videos WHERE tmdb = <tmdb_id>;
-   ```
-3. If needed, manually add or update the show
-
-### API Rate Limiting
-
-If you're hitting API rate limits:
-
-- **TMDB:** 50 requests/second (usually not an issue)
-- **TVDB:** Varies by subscription level
-- **TVMaze:** No official limit but be respectful
-
-**Solutions:**
-- Reduce tmux processing threads
-- Add delays between API calls in scheduler
-- Use multiprocessing commands with lower thread counts
-
----
-
-## Database Schema
-
-### Key Tables
-
-**videos** - TV show metadata
-```sql
-id              -- Internal ID
-title           -- Show title
-type            -- 0 = TV, 1 = Film
-source          -- Provider source
-tmdb            -- TMDB ID
-tvdb            -- TVDB ID  
-tvmaze          -- TVMaze ID
-trakt           -- Trakt ID
-imdb            -- IMDB ID
-summary         -- Show description
-started         -- First air date
-finished        -- Last air date (if ended)
-```
-
-**tv_episodes** - Episode information
-```sql
-id              -- Internal ID
-videos_id       -- FK to videos table
-series          -- Season number
-episode         -- Episode number
-se_complete     -- Formatted string (S01E05)
-title           -- Episode title
-summary         -- Episode description
-firstaired      -- Air date
-tmdb            -- TMDB episode ID
-tvdb            -- TVDB episode ID
-```
-
-**movieinfo** - Movie metadata
-```sql
-id              -- Internal ID
-imdbid          -- IMDB ID
-tmdbid          -- TMDB ID
-title           -- Movie title
-year            -- Release year
-rating          -- Rating value
-plot            -- Movie description
-tagline         -- Movie tagline
-genre           -- Genres
-director        -- Director name
-actors          -- Cast list
-cover           -- Poster image flag
-backdrop        -- Backdrop image flag
-```
-
-**releases** - Links to metadata
-```sql
-id              -- Release ID
-name            -- Release name
-guid            -- Unique identifier
-videos_id       -- FK to videos (TV shows)
-tv_episodes_id  -- FK to tv_episodes
-movieinfo_id    -- FK to movieinfo
-imdbid          -- IMDB ID (for movies)
-categories_id   -- Category
-```
-
----
-
-## Best Practices
-
-### 1. Keep API Keys Current
-
-Expired or invalid keys cause silent failures. Test periodically:
-
-```bash
-# Check in tinker if keys work
-php artisan tinker
->>> config('nntmux_api.tmdb_key');
-```
-
-### 2. Run Periodic Reprocessing
-
-New episodes are added to shows regularly. Schedule weekly:
-
-```bash
-# Add to cron
-0 3 * * 0 cd /var/www/nntmux && php artisan tv:reprocess-missing-episodes >> /dev/null 2>&1
-```
-
-### 3. Monitor Logs
-
-Watch for API errors:
-
-```bash
-tail -f storage/logs/laravel.log | grep -iE "tv|movie|tmdb|tvdb|api"
-```
-
-### 4. Handle Anime Separately
-
-Anime often uses absolute numbering (Episode 150) instead of S01E01 format. NNTmux has specific anime handling:
-
-```bash
-# Refresh anime data
-php artisan anime:refresh
-
-# Populate AniList data
-php artisan nntmux:populate-anidb
-```
-
-### 5. Use Multiprocessing for Large Batches
-
-For reprocessing many releases:
-
-```bash
-# Use multiprocessing for better performance
-php artisan multiprocessing:postprocess
-```
-
----
-
-## Common Queries
-
-### Find Unmatched TV Releases
-
-```sql
-SELECT COUNT(*) 
-FROM releases r
-JOIN categories c ON r.categories_id = c.id
-WHERE c.parentid = 5000  -- TV category
-AND r.videos_id = 0;
-```
-
-### Find Releases with Missing Episodes
-
-```sql
-SELECT COUNT(*) 
-FROM releases r
-JOIN categories c ON r.categories_id = c.id
-WHERE c.parentid = 5000
-AND r.videos_id > 0 
-AND r.tv_episodes_id = 0;
-```
-
-### Find Shows Missing Seasons
-
-```sql
-SELECT v.id, v.title, 
-       GROUP_CONCAT(DISTINCT te.series ORDER BY te.series) as seasons_in_db,
-       COUNT(DISTINCT r.id) as release_count
-FROM videos v
-JOIN releases r ON r.videos_id = v.id
-LEFT JOIN tv_episodes te ON te.videos_id = v.id
-WHERE r.tv_episodes_id = 0
-GROUP BY v.id, v.title
-HAVING release_count > 5
-ORDER BY release_count DESC
-LIMIT 20;
-```
-
-### Find Unmatched Movies
-
-```sql
-SELECT COUNT(*) 
-FROM releases r
-JOIN categories c ON r.categories_id = c.id
-WHERE c.parentid = 2000  -- Movie category
-AND (r.imdbid IS NULL OR r.imdbid = '');
-```
+Sources: [movie pending/failed states](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Extensions/helper/helpers.php#L237-L265), [movie batch eligibility](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/MovieService.php#L1043-L1069), [TV stage selection](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TvProcessor.php#L184-L232), [broad-reset restrictions](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/NntmuxResetPostProcessing.php#L33-L63), [Trakt request handling](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/TraktService.php#L61-L162).
