@@ -1,8 +1,10 @@
 # RapidYenc native yEnc decoding
 
+> Reviewed against [`b10532027a5f`](https://github.com/NNTmux/newznab-tmux/commit/b10532027a5f6e9a38e1cb56c004d706f6f94b96) on 11 October 2026. This documents merged code at that revision; check your installed revision before copying commands.
+
 NNTmux supports optional native yEnc decoding through [RapidYenc](https://github.com/animetosho/rapidyenc), a C-compatible library with SIMD acceleration. PHP loads the shared library through FFI. The built-in PHP decoder remains available when native decoding is not installed or cannot be used.
 
-This integration accelerates article payload decoding. NNTmux still handles yEnc framing, metadata and strict size/checksum validation in PHP. NNTP downloads retain tolerant decoding: choosing RapidYenc does not enable checksum rejection or change alternate-provider policy. Payloads with an unmatched terminal escape use PHP recovery even when the selected backend is RapidYenc.
+This integration accelerates article payload decoding and, with a CRC-enabled native library, CRC32 calculation. NNTmux still controls yEnc framing, metadata and strict size/checksum validation in PHP; the checksum calculation can use RapidYenc, with PHP `crc32b` as the fallback. NNTP downloads retain tolerant decoding: choosing RapidYenc does not enable checksum rejection or change alternate-provider policy. Payloads with an unmatched terminal escape use PHP recovery even when the selected backend is RapidYenc.
 
 ## Requirements
 
@@ -86,6 +88,21 @@ php artisan tmux:start
 
 Restart any separate long-running workers that use yEnc decoding as well.
 
+## Diagnose the decoder from CLI
+
+Run the built-in doctor with the same PHP binary, application configuration and user as the workers:
+
+```bash
+php artisan nntmux:yenc-doctor
+php artisan nntmux:yenc-doctor --json
+```
+
+It reports PHP/OS/SAPI, thread safety, FFI availability and configuration, the configured library path, the native self-check, RapidYenc version, CRC32 support and the selected decoder. The doctor probes native availability even when `YENC_DECODER=php`; in that case a working library does not change the selected PHP backend.
+
+An invalid decoder mode or unavailable required `native` backend produces a failure exit code. In `auto` mode, a missing library can still produce a successful exit because PHP fallback is valid; inspect `active_decoder`, `native_available` and `native_error`, not just the exit status.
+
+Older libraries without CRC exports can still decode natively while CRC32 falls back to PHP. Rebuild with the current script and restart workers to obtain native CRC support. Do not infer real production throughput from the presence of native decoding alone.
+
 ## Confirm the selected decoder in tmux
 
 The main monitor pane shows the selected decoder directly below `Postprocess:`:
@@ -143,9 +160,11 @@ The benchmark compares PHP and native decoding using independent synthetic artic
 
 ## Implementation reference
 
-- [Build script](https://github.com/NNTmux/newznab-tmux/blob/master/scripts/build-rapidyenc.sh)
-- [Decoder configuration](https://github.com/NNTmux/newznab-tmux/blob/master/config/yenc.php)
-- [Decoder selection and fallback](https://github.com/NNTmux/newznab-tmux/blob/master/app/Services/Yenc/DecoderFactory.php)
-- [yEnc service](https://github.com/NNTmux/newznab-tmux/blob/master/app/Services/YencService.php)
+- [Build script](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/scripts/build-rapidyenc.sh)
+- [Decoder configuration](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/config/yenc.php)
+- [Decoder selection and fallback](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/Yenc/DecoderFactory.php)
+- [Native decoder and CRC support](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/Yenc/NativePayloadDecoder.php)
+- [Doctor command](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/YencDoctorCommand.php)
+- [yEnc service](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Services/YencService.php)
 
 Related: [Configuration](Configuration), [Console Commands](Console-Commands), [Ubuntu Install Guide](Ubuntu-Install-guide).
