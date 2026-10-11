@@ -31,17 +31,52 @@ Vite and `laravel-vite-plugin` alone accept Node `^20.19.0 || >=22.12.0`, but th
 
 ## 1. Prepare Ubuntu and PHP
 
-Apply operating-system updates and reboot if required before installing the application. On Ubuntu, if your configured repositories do not supply PHP 8.5, add the [Ondřej PHP PPA](https://launchpad.net/~ondrej/+archive/ubuntu/php) after reviewing the third-party repository choice:
+Apply operating-system updates and reboot if required before installing the application. Use Ondřej Surý's current **packages.sury.org PHP repository**, following its [official setup instructions](https://packages.sury.org/php/README.txt). The repository now publishes Ubuntu suites, including [Ubuntu 24.04 `noble`](https://packages.sury.org/php/dists/noble/) and [Ubuntu 22.04 `jammy`](https://packages.sury.org/php/dists/jammy/); do not substitute a Debian suite on Ubuntu. This repository guidance was checked on 11 October 2026.
+
+### If an older PHP PPA is already configured
+
+Before the first `apt-get update`, inspect existing source entries:
 
 ```bash
-sudo apt update
-sudo apt install -y software-properties-common ca-certificates curl git unzip
-sudo add-apt-repository ppa:ondrej/php
-sudo apt update
-sudo apt install -y php8.5-cli php8.5-common php8.5-fpm php8.5-bcmath \
+grep -RniE 'ondrej/php|packages\.sury\.org/php' \
+    /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null
+```
+
+Disable the old Ondřej PHP Launchpad entries in both `.list` and deb822 `.sources` files as applicable. A file containing only that PHP repository can be renamed with a `.disabled` suffix; in a shared file, disable only the matching line or stanza. Preserve unrelated repositories. Do not purge PHP packages, use `ppa-purge`, disable signature checking, or keep duplicate old/new PHP sources as a migration shortcut. If a Sury source is already configured correctly, inspect and reuse it rather than creating a duplicate.
+
+The pinned NNTmux Ansible package role still configures the Launchpad source in `/etc/apt/sources.list.d/nntmux-php.list`. Managed installations need that automation updated too, otherwise a later provisioning run can restore the obsolete source. The commands below describe the manual installation path.
+
+### Configure the signed repository and install PHP
+
+For the Ubuntu 24.04 installation covered by this guide:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y lsb-release ca-certificates curl git unzip
+
+# Confirm this machine is Ubuntu 24.04 / noble before using the source below.
+lsb_release -is
+lsb_release -sc
+
+# Install the maintainer's archive keyring from the official HTTPS endpoint.
+# Run subsequent commands only if each preceding command succeeds.
+keyring_dir=$(mktemp -d)
+curl -fsSLo "$keyring_dir/debsuryorg-archive-keyring.deb" \
+    https://packages.sury.org/debsuryorg-archive-keyring.deb
+sudo dpkg -i "$keyring_dir/debsuryorg-archive-keyring.deb"
+
+echo 'deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ noble main' \
+    | sudo tee /etc/apt/sources.list.d/php.list
+sudo apt-get update
+
+# Check the selected package versions and repository before installing.
+apt-cache policy php8.5-cli php8.5-fpm
+sudo apt-get install -y php8.5-cli php8.5-common php8.5-fpm php8.5-bcmath \
     php8.5-curl php8.5-gd php8.5-intl php8.5-mbstring php8.5-mysql \
     php8.5-xml php8.5-zip php8.5-redis php8.5-imagick
 ```
+
+The `signed-by` path comes from the installed `debsuryorg-archive-keyring` package. Do not reuse the old PPA key or use `trusted=yes`. For another supported release, follow the maintainer's instructions with that release's actual codename and verify it exists in the [published suites](https://packages.sury.org/php/dists/). Adding a new source does not itself establish that every existing PHP package has been upgraded; review package policy and the proposed APT transaction first.
 
 Check the active CLI and configuration files:
 
