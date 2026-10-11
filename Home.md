@@ -1,173 +1,79 @@
-# Welcome to the NNTmux Wiki
+# NNTmux Wiki
 
-NNTmux is a modern Usenet indexer built on Laravel 12, designed for high performance and scalability. It automatically scans Usenet, collects headers, and organizes them into searchable releases with rich metadata from TMDB, TVDB, IMDB, and more.
+> Reviewed against [`b10532027a5f`](https://github.com/NNTmux/newznab-tmux/commit/b10532027a5f6e9a38e1cb56c004d706f6f94b96) on 11 October 2026. This documents merged code at that revision; check your installed revision before copying commands.
 
----
+NNTmux is a Laravel 13 Usenet indexer. It collects NNTP headers, creates NZBs and releases, enriches them with file and media information and provider metadata, and serves searchable results through the website and APIs.
 
-## Quick Links
+## Start here
 
-### Getting Started
-- [Ubuntu Install Guide](Ubuntu-Install-guide) - Complete installation walkthrough
-- [Installing Composer](Installing-Composer) - Composer setup instructions
-- [Configuration Guide](Configuration) - All `.env` settings explained
+- [Ubuntu installation](Ubuntu-Install-guide): dependencies, fresh setup, deployment and upgrades
+- [Installing Composer](Installing-Composer): dependency installation from the lockfile
+- [Configuration](Configuration): environment variables and typed admin settings
+- [Console commands](Console-Commands): verified command names, arguments and safety warnings
+- [Database tuning](Database-Tuning): sizing, locking, backups and transaction isolation
 
-### Core Documentation
-- [Console Commands](Console-Commands) - All artisan commands reference
-- [Database Tuning](Database-Tuning) - MariaDB/MySQL optimization
-- [Search Engines](Search-Engines) - ManticoreSearch & Elasticsearch setup
+**Existing installations:** back up the database, NZBs, application key and persistent files before upgrading. Do not run `nntmux:install` as an upgrade command: it uses `migrate:fresh --seed` and generates a new application key. Follow the upgrade steps in the installation guide.
 
-### Features
-- [TV & Movie Processing](TV-Movie-Processing) - How metadata matching works
-- [RapidYenc](RapidYenc) - Native yEnc decoding, setup and tmux status
-- [IRC Pre Channels](IRC-Pre-Channels) - Pre-scraping configuration
-- [Laravel Horizon](Laravel-Horizon) - Queue management dashboard
+## Current runtime requirements
 
-### Reference
-- [API Documentation](NNTmux-API-version-2) - Newznab-compatible API
-- [Maintenance Mode](Maintenance-mode) - Taking your site offline
-- [Email Queue](Email-queue) - Email configuration
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
+| Component | Current code requirement or deployment guidance |
+|---|---|
+| PHP | Composer requires `^8.4`; the supplied PHP 8.5 container is another supported project deployment path. Install the extensions listed in `composer.json` for both CLI and PHP-FPM. |
+| Framework | Laravel `^13.0` |
+| Database | MariaDB or MySQL with InnoDB and support for `FOR UPDATE SKIP LOCKED`; use a supported server release. See the installation and database guides. |
+| Composer | Composer 2; install the committed lockfile rather than updating dependencies during routine deployment. |
+| Node.js | Match the committed npm lockfile. Node 24.15+ within the 24.x line satisfies the current build and development-tool requirements; npm 10+ is required by the dependency-update tool. |
+| Search | ManticoreSearch (default) or Elasticsearch; see engine-specific versions and limitations below. |
+| Background services | Redis, tmux and a working Laravel scheduler; Horizon if using Redis queues. |
+| Media tools | FFmpeg/FFprobe, MediaInfo and archive tools as needed by enabled postprocessing features. |
 
----
+Size memory and disk for database/index size, article retention and worker concurrency. Manticore/Elasticsearch, Redis, PHP workers and media tools share the machine's resources; a database-only RAM recipe is not a full-server sizing plan.
 
-## Requirements
+Sources: [PHP dependencies](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/composer.json), [npm dependencies](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/package.json), [npm lockfile](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/package-lock.json).
 
-| Component | Minimum | Recommended |
-|-----------|---------|-------------|
-| PHP | 8.2+ | 8.3+ |
-| MariaDB | 10.6+ | 11.4+ |
-| MySQL | 8.0+ | 8.0+ |
-| Composer | 2.x | Latest |
-| Node.js | 18+ | 20+ |
-| OS | Ubuntu 22.04 | Ubuntu 24.04 |
-| RAM | 4GB | 16GB+ |
-| Disk | 50GB | 250GB+ SSD |
+## Search engines
 
----
+[Search Engines](Search-Engines) covers `SEARCH_DRIVER`, Manticore and Elasticsearch connections, index creation/population, repair and reconciliation, and safe rebuild procedures.
 
-## Quick Start
+Search indexes are derived from database records. Keep application migrations and engine schemas in sync. Do not add SQL FULLTEXT indexes as a substitute for the supported search engine. Some operations and auxiliary indexes remain Manticore-specific even when Elasticsearch is selected.
+
+## Processing and enrichment
+
+- [Postprocessing](Postprocessing): tmux worker types, additional/NFO processing, archive inspection, delayed retry, books/music/games, previews and resource budgets
+- [TV and movie processing](TV-Movie-Processing): provider setup and targeted metadata recovery
+- [RapidYenc](RapidYenc): optional native yEnc decoding and PHP fallback
+- [IRC Pre channels](IRC-Pre-Channels): optional PreDB feed ingestion
+
+The latest preview pipeline can use PAR2 file mapping, stored archive media and a main-video fallback. These are bounded preview operations, not a promise to download or extract a complete release. See the postprocessing guide before changing byte, timeout or concurrency limits.
+
+Basic processing controls, from the project directory as the processing user:
 
 ```bash
-# Clone repository
-git clone https://github.com/NNTmux/newznab-tmux.git
-cd newznab-tmux
-
-# Configure environment
-cp .env.example .env
-nano .env  # Edit with your settings
-
-# Run installer
-php artisan nntmux:install
-
-# Start processing
 php artisan tmux:start
+php artisan tmux:attach
+php artisan tmux:stop
 ```
 
-For detailed instructions, see the [Ubuntu Install Guide](Ubuntu-Install-guide).
+## APIs
 
----
+- [API v1](NNTmux-API-version-1): Newznab-compatible functions, XML/JSON, GET and existing POST support
+- [API v2](NNTmux-API-version-2): JSON endpoints, filters, pagination, NZB download and upload
+- [HTTP QUERY](HTTP-QUERY): the read-only JSON request method supported alongside the existing API methods, with examples and reverse-proxy requirements
 
-## Key Features
+## Operations
 
-### Processing
-- **Multi-threaded processing** via tmux with parallel header retrieval, release creation, and post-processing
-- **Multiprocessing commands** for high-performance parallel operations
-- **Smart categorization** using pipeline-based release categorization
+- [Monitoring](Monitoring): Prometheus, Grafana, exporter setup and access controls
+- [Laravel Horizon](Laravel-Horizon): Redis queue workers and deployment restarts
+- [Email queue](Email-queue): mail delivery and queue names
+- [Maintenance mode](Maintenance-mode): web maintenance versus stopping background processing
+- [Troubleshooting](Troubleshooting): checks before resets or destructive recovery
 
-### Metadata
-- **TV matching** from TMDB, TVDB, TVMaze, and Trakt
-- **Movie matching** from TMDB, OMDB, and IMDB
-- **Anime support** via AniList integration
-- **Game metadata** from Steam and GiantBomb
+## Help and project links
 
-### Search
-- **ManticoreSearch** integration for fast full-text search
-- **Elasticsearch** support as alternative
-- **Offset-based parallel indexing** for high-performance population
+- [Repository](https://github.com/NNTmux/newznab-tmux)
+- [GitHub issues](https://github.com/NNTmux/newznab-tmux/issues)
+- [GitHub discussions](https://github.com/NNTmux/newznab-tmux/discussions)
+- [Discord](https://discord.gg/GjgGSzkrjh)
+- [Packagist](https://packagist.org/packages/nntmux/newznab-tmux)
 
-### Monitoring
-- **Laravel Horizon** for queue monitoring and management
-- **Laravel Pulse** for application performance monitoring
-- **Laravel Telescope** for debugging (development)
-
----
-
-## Common Commands
-
-### Processing Control
-```bash
-php artisan tmux:start          # Start processing
-php artisan tmux:stop           # Stop processing
-php artisan tmux:attach         # View processing
-```
-
-### TV Reprocessing
-```bash
-php artisan tv:reprocess-unmatched         # Reprocess unmatched TV releases
-php artisan tv:reprocess-missing-episodes  # Fix releases with missing episodes
-php artisan tv:reprocess --guid=xxx        # Reprocess specific release
-```
-
-### Maintenance
-```bash
-php artisan nntmux:optimize-tables   # Optimize database tables
-php artisan pulse:clear              # Clear Pulse monitoring data
-php artisan optimize:clear           # Clear all caches
-```
-
-### Search Indexes
-```bash
-php artisan manticore:create-indexes              # Create Manticore indexes
-php artisan nntmux:populate --manticore --releases  # Populate releases
-php artisan nntmux:populate --manticore --predb     # Populate PreDB
-```
-
-See [Console Commands](Console-Commands) for the complete reference.
-
----
-
-## Getting Help
-
-- **Discord:** [Join our server](https://discord.gg/GjgGSzkrjh)
-- **IRC:** [Synirc](https://www.synirc.net/servers) - Channel **#tmux**
-- **GitHub Issues:** [Report bugs](https://github.com/NNTmux/newznab-tmux/issues)
-- **GitHub Discussions:** [Ask questions](https://github.com/NNTmux/newznab-tmux/discussions)
-
----
-
-## Recent Updates
-
-### Framework
-- Updated to **Laravel 12** with latest features
-- PHP 8.3 support with improved performance
-- Modern frontend stack with Vite, Tailwind CSS, and Vue 3
-
-### TV & Movie Processing
-- Pipeline-based TV postprocessing with `postprocess:tv-pipeline`
-- Commands for targeted reprocessing:
-  - `tv:reprocess-unmatched` - Releases with no show match
-  - `tv:reprocess-missing-episodes` - Releases with show but no episode match
-- Reset shows for reprocessing with `nntmux:reset-tv-show`
-
-### Search & Performance
-- ManticoreSearch integration with `manticore:create-indexes`
-- High-performance offset-based parallel index population
-- Elasticsearch reindexing improvements
-
-### Monitoring
-- Laravel Pulse integration for real-time metrics
-- Laravel Horizon for queue management
-- System metrics collection with `metrics:collect`
-
-### Processing
-- Multiprocessing commands for parallel operations
-- Improved release name fixing with multiple methods
-- Enhanced categorization with pipeline architecture
-
----
-
-## Project Links
-
-- **Repository:** https://github.com/NNTmux/newznab-tmux
-- **Packagist:** https://packagist.org/packages/nntmux/newznab-tmux
-- **Patreon:** https://www.patreon.com/bePatron?u=6160908
+When reporting a problem, include the NNTmux commit, PHP/database/search versions, relevant command and redacted error. Never include API keys, NNTP credentials, `.env` contents or authentication tokens.
