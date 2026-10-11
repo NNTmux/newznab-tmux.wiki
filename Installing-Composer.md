@@ -1,43 +1,59 @@
-Now it is time to [install Composer](https://getcomposer.org/doc/00-intro.md#downloading-the-composer-executable "Composer web site").  
-We recommend the global method, as we do not provide the composer.phar file in our repo.  
+# Installing Composer
 
-You can use the following commands to install composer globally:
+NNTmux uses Composer 2 and the dependencies in `composer.lock`. Install a supported PHP CLI first: the current application requires PHP **8.4 or newer within PHP 8.x**; the native deployment targets PHP 8.5. Check that `php -v` and PHP-FPM use compatible versions.
+
+## Install Composer safely
+
+Use [Composer's official installation instructions](https://getcomposer.org/download/) or its [programmatic installer verification procedure](https://getcomposer.org/doc/faqs/how-to-install-composer-programmatically.md). Do not make `/var/www` world-writable or pipe an unverified installer directly into PHP.
+
+This Bash example downloads into a private temporary directory, checks the current SHA-384 signature, then installs the executable globally:
 
 ```bash
-cd /var/www
-sudo chmod 777 .
-php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-php -r 'if (hash_file("SHA384", "composer-setup.php") === preg_filter("#^.*?<pre>|</pre>.*$#s", "", file_get_contents("https://composer.github.io/pubkeys.html"))) { echo "Installer verified"; } else { echo "Installer corrupt"; unlink("composer-setup.php"); } echo PHP_EOL;'
-sudo php composer-setup.php --install-dir=/usr/local/bin --filename=composer
-php -r "unlink('composer-setup.php');"
-composer -V
+(
+    set -eu
+    workdir=$(mktemp -d)
+    trap 'rm -rf -- "$workdir"' EXIT
+    cd "$workdir"
+    curl -fsSLo composer-setup.php https://getcomposer.org/installer
+    expected=$(curl -fsSL https://composer.github.io/installer.sig)
+    actual=$(php -r "echo hash_file('sha384', 'composer-setup.php');")
+    test -n "$expected" && test "$expected" = "$actual" || {
+        echo 'Composer installer verification failed' >&2
+        exit 1
+    }
+    php composer-setup.php --2 --filename=composer
+    sudo install -m 0755 composer /usr/local/bin/composer
+)
+composer --version
 ```
 
-You are now ready to download NNTmux using git:
+Only the final copy needs elevated privileges. Run Composer in the project as the deployment user, not root.
 
-```
-git clone https://github.com/NNTmux/newznab-tmux.git NNTmux
-cd /var/www/NNTmux
-```
+## Install NNTmux dependencies
 
-- If you want to be on stable release, you should do:
+After cloning the repository and configuring `.env`, from the project root:
 
-```
-git fetch --all --tags --prune
+```bash
+composer install --no-dev --optimize-autoloader
+composer check-platform-reqs --no-dev
 ```
 
-```
-git checkout {tag}
-#eg git checkout 2.0.0
-#or git checkout v1.7.5
+Use `composer install` to reproduce the committed lockfile. `composer update` resolves new dependency versions and is not an interchangeable deployment step. Do not work around an incompatible PHP version or missing extensions with `--ignore-platform-reqs`.
+
+For development, omit `--no-dev`. Frontend dependencies are separate: use a compatible Node.js/npm installation, then `npm ci` and `npm run build`; see the [Ubuntu Install Guide](Ubuntu-Install-guide).
+
+## Selecting an application version
+
+```bash
+git clone https://github.com/NNTmux/newznab-tmux.git nntmux
+cd nntmux
+git fetch --tags
 ```
 
-where tag is the release version you want to checkout (see list [here](https://github.com/NNTmux/newznab-tmux/tags))
+Choose a reviewed branch, release tag or commit from the [repository](https://github.com/NNTmux/newznab-tmux). A checkout at a tag/commit is detached and will not track branch updates automatically. Do not copy old example tag numbers as a current stable recommendation.
 
-Be aware that your version would be in detached state, so you will not receive any updates until you switch to another branch and pull changes and checkout the new version
+For an existing installation, back up the database, `.env` (especially `APP_KEY`), NZBs and other persistent files before changing versions. Follow the [maintenance procedure](Maintenance-mode); never use the destructive `nntmux:install` command as an upgrade step.
 
-- Or if you prefer the dev version
+## Sources
 
-```
-git checkout master
-```
+Checked against [`composer.json`](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/composer.json), [`composer.lock`](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/composer.lock) and the [installation command](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/InstallNntmux.php).
