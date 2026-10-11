@@ -1,301 +1,63 @@
-# Database Tuning
+# Database tuning and maintenance
 
-Proper database tuning is critical for NNTmux performance, especially with large databases containing millions of releases.
+> Reviewed against [`b10532027a5f`](https://github.com/NNTmux/newznab-tmux/commit/b10532027a5f6e9a38e1cb56c004d706f6f94b96) on 11 October 2026. This documents merged code at that revision; check your installed revision before copying commands.
 
-## Overview
+NNTmux stores authoritative release and processing records in MariaDB/MySQL with InnoDB. Search indexes are separate derived data. Tune the database for measured workload and the other services sharing the machine, rather than copying a fixed 16/32/64 GB server template.
 
-NNTmux is database-intensive. A poorly tuned database can cause:
-- Slow page loads
-- Timeout errors during processing
-- Failed release creation
-- High CPU usage
+## Before changing server configuration
 
-## Recommended Database: MariaDB
+- Record the server version, active configuration, baseline throughput and memory/disk usage.
+- Use a supported MariaDB or MySQL version with the features required by the application, including `FOR UPDATE SKIP LOCKED` for concurrent claims.
+- Budget memory for the search engine, Redis, PHP workers and media tools before choosing `innodb_buffer_pool_size`.
+- Connection-local join/sort/read buffers and temporary tables multiply with concurrency. Large values plus hundreds of connections can exhaust RAM.
+- Use settings supported by your exact server version. MariaDB and MySQL options are not interchangeable; older presets can include removed settings.
+- Preserve durability and replication settings unless you have explicitly evaluated their trade-offs. Do not use reduced durability as a default tuning shortcut.
+- Back up and plan restarts/reconnections. Check vendor guidance for validating the loaded server configuration before restarting.
 
-While MySQL 8+ works, MariaDB 10.6+ is recommended for:
-- Better query optimizer
-- Improved InnoDB performance
-- Lower memory footprint
-- Better handling of large tables
+Do not add SQL FULLTEXT indexes as a search-engine repair. See [Search Engines](Search-Engines) for Manticore/Elasticsearch schemas and rebuilds. NNTmux's configured database character set is `utf8mb4`, collation `utf8mb4_unicode_ci`, with `InnoDB ROW_FORMAT=DYNAMIC`; changes to an existing large table need a migration and capacity plan.
 
-## Key Configuration Settings
+## Measure contention and query performance
 
-For concurrent header ingestion/backfill, see [transaction isolation and lock contention](#table-locks-during-processing) before changing server defaults.
-
-Create a custom configuration file:
-
-```bash
-sudo nano /etc/mysql/mariadb.conf.d/99-nntmux.cnf
-```
-
-### Small Installation (<1M releases, 16GB RAM)
-
-```ini
-[mysqld]
-# InnoDB Settings
-innodb_buffer_pool_size = 8G
-innodb_buffer_pool_instances = 8
-innodb_log_file_size = 512M
-innodb_log_buffer_size = 64M
-innodb_flush_log_at_trx_commit = 2
-innodb_flush_method = O_DIRECT
-innodb_file_per_table = 1
-innodb_io_capacity = 2000
-innodb_io_capacity_max = 4000
-
-# Query Cache (disable for MariaDB 10.2+)
-query_cache_type = 0
-query_cache_size = 0
-
-# Connections
-max_connections = 200
-thread_cache_size = 50
-
-# Temp Tables
-tmp_table_size = 256M
-max_heap_table_size = 256M
-
-# Buffer Sizes
-join_buffer_size = 4M
-sort_buffer_size = 4M
-read_buffer_size = 2M
-read_rnd_buffer_size = 4M
-
-# Table Cache
-table_open_cache = 4000
-table_definition_cache = 2000
-
-# Logging
-slow_query_log = 1
-slow_query_log_file = /var/log/mysql/slow.log
-long_query_time = 2
-```
-
-### Medium Installation (1-10M releases, 32GB RAM)
-
-```ini
-[mysqld]
-# InnoDB Settings
-innodb_buffer_pool_size = 20G
-innodb_buffer_pool_instances = 16
-innodb_log_file_size = 1G
-innodb_log_buffer_size = 128M
-innodb_flush_log_at_trx_commit = 2
-innodb_flush_method = O_DIRECT
-innodb_file_per_table = 1
-innodb_io_capacity = 4000
-innodb_io_capacity_max = 8000
-innodb_read_io_threads = 8
-innodb_write_io_threads = 8
-
-# Query Cache
-query_cache_type = 0
-query_cache_size = 0
-
-# Connections
-max_connections = 400
-thread_cache_size = 100
-
-# Temp Tables
-tmp_table_size = 512M
-max_heap_table_size = 512M
-
-# Buffer Sizes
-join_buffer_size = 8M
-sort_buffer_size = 8M
-read_buffer_size = 4M
-read_rnd_buffer_size = 8M
-
-# Table Cache
-table_open_cache = 8000
-table_definition_cache = 4000
-
-# Logging
-slow_query_log = 1
-slow_query_log_file = /var/log/mysql/slow.log
-long_query_time = 1
-```
-
-### Large Installation (10M+ releases, 64GB+ RAM)
-
-```ini
-[mysqld]
-# InnoDB Settings
-innodb_buffer_pool_size = 48G
-innodb_buffer_pool_instances = 32
-innodb_log_file_size = 2G
-innodb_log_buffer_size = 256M
-innodb_flush_log_at_trx_commit = 2
-innodb_flush_method = O_DIRECT
-innodb_file_per_table = 1
-innodb_io_capacity = 8000
-innodb_io_capacity_max = 16000
-innodb_read_io_threads = 16
-innodb_write_io_threads = 16
-innodb_purge_threads = 4
-
-# Query Cache
-query_cache_type = 0
-query_cache_size = 0
-
-# Connections
-max_connections = 800
-thread_cache_size = 200
-
-# Temp Tables
-tmp_table_size = 1G
-max_heap_table_size = 1G
-
-# Buffer Sizes
-join_buffer_size = 16M
-sort_buffer_size = 16M
-read_buffer_size = 8M
-read_rnd_buffer_size = 16M
-
-# Table Cache
-table_open_cache = 16000
-table_definition_cache = 8000
-
-# Logging
-slow_query_log = 1
-slow_query_log_file = /var/log/mysql/slow.log
-long_query_time = 0.5
-```
-
-## Applying Changes
-
-```bash
-# Check configuration syntax
-mysqld --verbose --help > /dev/null
-
-# Restart MariaDB
-sudo systemctl restart mariadb
-
-# Verify settings
-mysql -e "SHOW VARIABLES LIKE 'innodb_buffer_pool_size';"
-```
-
-## Using MySQLTuner
-
-MySQLTuner provides recommendations based on your actual usage:
-
-```bash
-# Download
-wget https://raw.githubusercontent.com/major/MySQLTuner-perl/master/mysqltuner.pl
-
-# Run (after database has been running for 24+ hours)
-perl mysqltuner.pl --user root --pass yourpassword
-```
-
-Key metrics to watch:
-- **Buffer pool hit rate** - Should be >99%
-- **Key read ratio** - Should be >99%
-- **Query cache hit rate** - N/A if disabled (recommended)
-- **Temporary tables to disk** - Should be minimal
-
-## Table Optimization
-
-### Analyze Tables
-
-```bash
-php artisan nntmux:analyze-tables
-```
-
-Or manually:
-```sql
-ANALYZE TABLE releases, release_nfos, usenet_groups, binaries, parts;
-```
-
-### Optimize Tables
-
-Run periodically (monthly) during low-usage periods:
-
-```bash
-php artisan nntmux:optimize-tables
-```
-
-Or manually:
-```sql
-OPTIMIZE TABLE releases;
-```
-
-**Warning:** OPTIMIZE locks tables and can take hours on large tables.
-
-### Check for Fragmentation
+Use a privileged diagnostic connection appropriate for your installation; avoid putting passwords on the command line.
 
 ```sql
-SELECT 
-    table_name,
-    ROUND(data_length/1024/1024, 2) as 'Data (MB)',
-    ROUND(index_length/1024/1024, 2) as 'Index (MB)',
-    ROUND(data_free/1024/1024, 2) as 'Free (MB)',
-    ROUND(data_free/(data_length+index_length)*100, 2) as 'Fragmentation %'
+SELECT VERSION();
+SHOW FULL PROCESSLIST;
+SHOW ENGINE INNODB STATUS;
+SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
+SHOW VARIABLES LIKE 'max_connections';
+SHOW GLOBAL STATUS LIKE 'Threads_connected';
+SHOW VARIABLES LIKE 'slow_query_log%';
+SHOW VARIABLES LIKE 'long_query_time';
+```
+
+The slow-query destination depends on `log_output`. Do not assume `mysql.slow_log` contains records when the server logs to a file. Logs can include user/search data; restrict access and configure rotation.
+
+Large tables and free space:
+
+```sql
+SELECT table_name,
+       ROUND(data_length / 1024 / 1024, 2) AS data_mb,
+       ROUND(index_length / 1024 / 1024, 2) AS index_mb,
+       ROUND(data_free / 1024 / 1024, 2) AS free_mb
 FROM information_schema.tables
-WHERE table_schema = 'nntmux'
-ORDER BY data_free DESC
+WHERE table_schema = DATABASE()
+ORDER BY data_length + index_length DESC
 LIMIT 20;
 ```
 
-## Monitoring Performance
+Select the NNTmux database first. `data_free` is an estimate, not proof that rebuilding a table is necessary or will reclaim that amount of filesystem space.
 
-### Slow Query Log
+## Table maintenance
 
-Enable and monitor slow queries:
+The current `nntmux:optimize-tables` command runs `CHECK TABLE` and only calls `OPTIMIZE TABLE` when the first check result is not `OK`. It is not a guaranteed compaction command. Its all-tables path expects the schema name `nntmux`; if you use a different database name, inspect the command and select individual tables rather than relying on that path.
 
-```sql
--- Check current setting
-SHOW VARIABLES LIKE 'slow_query_log%';
-SHOW VARIABLES LIKE 'long_query_time';
-
--- View slow queries
-SELECT * FROM mysql.slow_log ORDER BY start_time DESC LIMIT 10;
-```
-
-### Process List
-
-```sql
--- Show running queries
-SHOW FULL PROCESSLIST;
-
--- Show queries running more than 30 seconds
-SELECT * FROM information_schema.PROCESSLIST 
-WHERE TIME > 30 AND COMMAND != 'Sleep';
-```
-
-### InnoDB Status
-
-```sql
-SHOW ENGINE INNODB STATUS\G
-```
-
-Look for:
-- **Buffer pool hit rate** in BUFFER POOL AND MEMORY section
-- **Pending I/O** in FILE I/O section
-- **Deadlocks** in LATEST DETECTED DEADLOCK section
-
-## Common Issues
-
-### High Disk Usage from Pulse Tables
-
-Laravel Pulse can consume significant disk space:
-
-```sql
--- Check Pulse table sizes
-SELECT 
-    table_name,
-    ROUND(data_length/1024/1024, 2) as 'Size (MB)'
-FROM information_schema.tables
-WHERE table_schema = 'nntmux' 
-AND table_name LIKE 'pulse%'
-ORDER BY data_length DESC;
-```
-
-Fix:
 ```bash
-php artisan pulse:purge
+php artisan help nntmux:optimize-tables
+php artisan nntmux:optimize-tables --table=releases
 ```
 
-Or configure shorter retention in `config/pulse.php`.
+Even checks and optimizer-statistics refreshes can be expensive. Do not schedule blanket `OPTIMIZE TABLE`, conversion or compression operations as a default cure for slow queries. Plan table rebuilds for your database version, data size, available disk and allowed downtime. A corruption message needs a backup/recovery diagnosis, not blind repeated optimization.
 
 ### Table Locks During Processing
 
@@ -308,7 +70,7 @@ For MariaDB-backed NNTmux installations running binary ingestion, backfill, and 
 - `READ-COMMITTED` takes a new snapshot for each consistent read. Successive reads within a transaction can therefore see newly committed changes or rows. Review any other applications sharing the database server before changing its global default. See [MariaDB transaction isolation](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction).
 - Gap locks still apply to foreign-key and duplicate-key checks. NNTmux's header tables have these constraints and its ingestion code uses upserts, so contention remains possible. The report does not include a deadlock trace proving which locks caused the failures. See [MySQL's InnoDB isolation and locking behavior](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html).
 - **If binary logging is enabled, use row-based logging (`binlog_format=ROW`)** and check replication/backup compatibility before changing formats. Do not disable binary logging to avoid this requirement. See [MariaDB's logging requirement for READ COMMITTED](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction#read-committed).
-- Keep durability settings separate from isolation tuning. `READ-COMMITTED` does not require changing `innodb_flush_log_at_trx_commit` or `sync_binlog`. In particular, the `innodb_flush_log_at_trx_commit=2` examples above trade crash durability for throughput and can lose recent committed transactions on an OS/power failure. See [MariaDB's flush-at-commit documentation](https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-system-variables#innodb_flush_log_at_trx_commit).
+- Keep durability settings separate from isolation tuning. `READ-COMMITTED` does not require changing `innodb_flush_log_at_trx_commit` or `sync_binlog`. In particular, setting `innodb_flush_log_at_trx_commit=2` trades crash durability for throughput and can lose recent committed transactions on an OS/power failure. See [MariaDB's flush-at-commit documentation](https://mariadb.com/docs/server/server-usage/storage-engines/innodb/innodb-system-variables#innodb_flush_log_at_trx_commit).
 
 #### Configure and verify
 
@@ -344,74 +106,13 @@ Use a version containing PR #1872 and retain transaction retries. Compare rollba
 
 If the workload regresses, restore the previous isolation setting in the option file and repeat the restart/reconnection and verification steps. Restore any logging-format change only after checking replication and backup requirements.
 
-### Memory Issues
 
-If MariaDB uses too much memory:
+## Backups and restoration
 
-1. Reduce `innodb_buffer_pool_size`
-2. Reduce connection buffers (`join_buffer_size`, etc.)
-3. Reduce `max_connections`
+Back up the database together with NZB storage, persistent application files and the original `APP_KEY`. Protect credentials and encrypted application data. Test recovery on a separate instance.
 
-### Disk I/O Bottleneck
+A logical InnoDB backup can use the vendor's dump client with `--single-transaction --quick --routines --triggers`; arrange credentials through a protected option file or interactive prompt. Avoid concurrent schema changes during the backup and check consistency requirements for any non-transactional tables. Confirm the dump exited successfully and is readable before relying on it.
 
-If I/O is the bottleneck:
+For physical backups, use the backup tool/version compatible with the server, perform its required prepare stage and follow the vendor restoration procedure. Do not delete a live data directory or paste a generic `rm -rf` restore recipe. Restoration should target a stopped, isolated server with a verified backup and rollback plan.
 
-1. Use SSD/NVMe storage
-2. Increase `innodb_io_capacity`
-3. Enable compression for large tables:
-   ```sql
-   ALTER TABLE releases ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
-   ```
-
-## Collation and Character Set
-
-For proper Unicode support (emojis, international characters):
-
-```bash
-php artisan nntmux:convert-collation utf8mb4_unicode_ci
-```
-
-Or manually per table:
-```sql
-ALTER TABLE releases 
-    CONVERT TO CHARACTER SET utf8mb4 
-    COLLATE utf8mb4_unicode_ci;
-```
-
-## Backup Strategy
-
-### MariaBackup (Recommended)
-
-```bash
-# Full backup (hot, no locking)
-mariabackup --backup --target-dir=/backup/full \
-    --user=root --password=yourpass
-
-# Prepare backup
-mariabackup --prepare --target-dir=/backup/full
-
-# Restore
-systemctl stop mariadb
-rm -rf /var/lib/mysql/*
-mariabackup --copy-back --target-dir=/backup/full
-chown -R mysql:mysql /var/lib/mysql
-systemctl start mariadb
-```
-
-### mysqldump (Simple but slow)
-
-```bash
-# Backup
-mysqldump -u root -p --single-transaction --quick \
-    --routines --triggers nntmux > nntmux_backup.sql
-
-# Restore
-mysql -u root -p nntmux < nntmux_backup.sql
-```
-
-## External Resources
-
-- [MariaDB Performance Tuning](https://mariadb.com/kb/en/mariadb-memory-allocation/)
-- [MySQL Tuner](https://github.com/major/MySQLTuner-perl)
-- [Percona Toolkit](https://www.percona.com/software/database-tools/percona-toolkit)
-- [Stack Overflow: MySQL Optimization](https://stackoverflow.com/questions/tagged/mysql+optimization)
+Sources: [database configuration](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/config/database.php), [table-maintenance command](https://github.com/NNTmux/newznab-tmux/blob/b10532027a5f6e9a38e1cb56c004d706f6f94b96/app/Console/Commands/NntmuxOptimizeTables.php). Related: [Monitoring](Monitoring), [Maintenance mode](Maintenance-mode), [Postprocessing](Postprocessing).
